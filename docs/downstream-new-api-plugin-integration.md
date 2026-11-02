@@ -9,7 +9,7 @@
 - 一个支持 **Task Plugin API v1（任务插件）** 的 New API 实例，并支持模型级任务用量配置、标准视频协议和视频内容下载。不同 New API 版本、分支的功能可能不同，不能仅凭项目名称判断兼容性。
 - 自己 New API 的超级管理员账号，用于安装和激活插件。
 - 在本服务取得的视频 API Key，并确认它所属的服务分组、可用模型和余额。
-- New API 服务器可以访问 `https://coderapi.vip`。通过 URL 导入插件时，操作浏览器还需要能访问本文给出的原始文件地址。
+- New API 服务器可以访问 `https://wcf.coderapi.vip`。通过 URL 导入插件时，操作浏览器还需要能访问本文给出的原始文件地址。
 
 登录自己的 New API 后，找到 **任务插件 / Task Plugins** 页面；通常也可以在自己的站点根地址后追加 `/task-plugins` 访问。如果页面不存在、没有插件管理能力，或上传时明确提示不支持插件声明，需要先使用具备这些功能的兼容版本。本文不约定一个未经核验的最低版本号。
 
@@ -84,14 +84,14 @@ https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/a560c
 | 渠道名称 | 自定义，例如 `视频接入-分组A` |
 | 渠道类型 / 提供商 | `Coder Video Gateway` 对应的任务插件渠道 |
 | 绑定插件 | `coder-video-gateway` |
-| API 地址 / Base URL | `https://coderapi.vip` |
+| API 地址 / Base URL | `https://wcf.coderapi.vip` |
 | 渠道密钥 | 本服务签发、对应所需服务分组的 API Key，通常填写密钥本身即可 |
 | 渠道模型 | 本插件支持、该服务密钥有权限、且你打算开放的模型的交集 |
 | 渠道分组 | 你自己 New API 中允许使用该渠道的本地用户/令牌分组 |
 | 模型映射 | 首次接入建议留空，保持模型 ID 原样 |
 | 渠道状态 | 启用 |
 
-Base URL 填服务根地址即可。插件会追加 `/v1/videos`，因此不要填成 `https://coderapi.vip/v1`、`https://coderapi.vip/v1/videos` 或任何文档、定价页面地址。
+Base URL 填服务根地址即可。插件会追加 `/v1/videos`，因此不要填成 `https://wcf.coderapi.vip/v1`、`https://wcf.coderapi.vip/v1/videos` 或任何文档、定价页面地址。
 
 选择插件时，某些界面会自动填入插件支持的全部模型。**这不是密钥授权结果**；保存前仍要删除该服务密钥无权访问或你不准备开放的模型。
 
@@ -115,7 +115,7 @@ Base URL 填服务根地址即可。插件会追加 `/v1/videos`，因此不要�
 以下命令用于从本服务查看当前服务密钥可用的模型，不会创建视频任务。`SERVICE_API_KEY` 表示已保存在本机环境变量中的本服务密钥：
 
 ```sh
-curl --fail-with-body https://coderapi.vip/v1/models \
+curl --fail-with-body https://wcf.coderapi.vip/v1/models \
   -H "Authorization: Bearer $SERVICE_API_KEY"
 ```
 
@@ -316,7 +316,7 @@ https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/main/
 | 渠道没有“获取模型”按钮 | 按第 4 节查询服务密钥的模型后手动填写，保留任务插件渠道类型 |
 | 普通渠道测试提示不支持 | 按第 7 节执行视频任务完整流程，不用聊天测试判断视频接口是否正常 |
 | `No available channel for model` | 先查本地渠道是否启用、类型与插件绑定、模型名、本地令牌分组；若是转发后的服务响应，还需检查服务密钥授权与服务可用性 |
-| 提示只提供网页、API 地址错误或返回 HTML | 核对渠道 Base URL 是否为 `https://coderapi.vip` 根地址，是否误填网页地址或额外追加 `/v1`；自行使用的反向代理还需正确转发 API 路径 |
+| 提示只提供网页、API 地址错误或返回 HTML | 核对渠道 Base URL 是否为 `https://wcf.coderapi.vip` 根地址，是否误填网页地址或额外追加 `/v1`；自行使用的反向代理还需正确转发 API 路径 |
 | 401 / 403 | 区分本地令牌认证失败和服务渠道密钥认证失败，检查对应密钥的状态、授权、模型限制及 IP 限制 |
 | `content cannot be combined ...` | 统一格式和 `content` 格式二选一，删除另一种格式的顶层提示词或媒体字段 |
 | 分辨率不支持 | 同时核对模型能力和服务分组限制；不能用其他模型或其他分组的分辨率范围替代 |
@@ -600,7 +600,7 @@ export const meta = {
   version: "1.1.0",
   author: { name: "QLHazyCoder" },
   website: "https://coderapi.vip",
-  baseUrl: "https://coderapi.vip",
+  baseUrl: "https://wcf.coderapi.vip",
   models: VIDEO_MODELS,
   fetchMode: "per_task",
   protocols: ["openai_video"],

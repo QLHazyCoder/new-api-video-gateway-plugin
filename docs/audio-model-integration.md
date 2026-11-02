@@ -11,7 +11,7 @@
 - 需要使用的模型名称；
 - 能保存音频文件的客户端或服务端环境。
 
-默认 API 地址为 `https://coderapi.vip/v1`。如果访问出现超时或网络链路不稳定，可将域名替换为备用地址 `https://wcf.coderapi.vip/v1`。API Key 只放在请求头中，不要写入前端公开代码、日志或共享文档。
+统一 API 地址为 `https://wcf.coderapi.vip/v1`。API Key 只放在请求头中，不要写入前端公开代码、日志或共享文档。
 
 ## 2. 可用模型
 
@@ -31,7 +31,7 @@
 语音合成使用 OpenAI 兼容的音频接口。请求体中的 `input` 是要朗读的文字，`voice` 是音色名称，`response_format` 是输出格式，`speed` 是语速。
 
 ```bash
-curl -X POST "https://coderapi.vip/v1/audio/speech" \
+curl -X POST "https://wcf.coderapi.vip/v1/audio/speech" \
   -H "Authorization: Bearer <API_KEY>" \
   -H "Content-Type: application/json" \
   --output speech.mp3 \
@@ -62,7 +62,7 @@ curl -X POST "https://coderapi.vip/v1/audio/speech" \
 音乐生成使用统一的 Chat Completions 接口。将音乐要求写在一条用户消息中，`model` 使用表中的音乐模型名称。
 
 ```bash
-curl -X POST "https://coderapi.vip/v1/chat/completions" \
+curl -X POST "https://wcf.coderapi.vip/v1/chat/completions" \
   -H "Authorization: Bearer <API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{

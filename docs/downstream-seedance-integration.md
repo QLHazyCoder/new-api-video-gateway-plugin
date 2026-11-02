@@ -4,7 +4,7 @@
 
 ## 1. 服务地址与认证
 
-API 根地址：`https://coderapi.vip`。根地址不包含 `/v1`，调用时使用下表的完整路径。
+API 根地址：`https://wcf.coderapi.vip`。根地址不包含 `/v1`，调用时使用下表的完整路径。
 
 所有请求均需在请求头携带服务方签发的 API Key：
 
@@ -62,7 +62,7 @@ Authorization: Bearer YOUR_API_KEY
 ### 文生视频
 
 ```sh
-curl https://coderapi.vip/v1/videos \
+curl https://wcf.coderapi.vip/v1/videos \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -193,7 +193,7 @@ Wan 使用统一顶层字段，支持参考图、参考视频和参考音频；�
 模型表标记“支持”的七个 Seedance 模型可使用这一格式，仍调用 `POST /v1/videos`。这是额外的请求体格式，创建、查询和下载路径均不改变。
 
 ```sh
-curl https://coderapi.vip/v1/videos \
+curl https://wcf.coderapi.vip/v1/videos \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -261,7 +261,7 @@ curl https://coderapi.vip/v1/videos \
 两个 Grok 模型还支持单张图片 multipart 上传，其他字段仍使用统一名称：
 
 ```sh
-curl https://coderapi.vip/v1/videos \
+curl https://wcf.coderapi.vip/v1/videos \
   -H "Authorization: Bearer $API_KEY" \
   -F "model=grok-imagine-video" \
   -F "prompt=让图片中的云缓慢移动" \
@@ -290,7 +290,7 @@ multipart 请求由客户端自动生成 `Content-Type` 边界，不要手工固
 保存 `id`，使用相同 API Key 查询：
 
 ```sh
-curl "https://coderapi.vip/v1/videos/$VIDEO_ID" \
+curl "https://wcf.coderapi.vip/v1/videos/$VIDEO_ID" \
   -H "Authorization: Bearer $API_KEY"
 ```
 
@@ -307,7 +307,7 @@ curl "https://coderapi.vip/v1/videos/$VIDEO_ID" \
 成功后下载 MP4：
 
 ```sh
-curl --fail "https://coderapi.vip/v1/videos/$VIDEO_ID/content" \
+curl --fail "https://wcf.coderapi.vip/v1/videos/$VIDEO_ID/content" \
   -H "Authorization: Bearer $API_KEY" \
   --output result.mp4
 ```
