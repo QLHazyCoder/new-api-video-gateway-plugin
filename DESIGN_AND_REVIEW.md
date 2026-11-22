@@ -145,7 +145,7 @@ New API openai_video 主机协议
 - usage profile 按模型拆分并公开其可用分辨率、时长和参考视频事实。
 - 提交阶段预扣 token 估算按分辨率像素数缩放；成功时仍优先使用有效 `usage.total_tokens`，并保留请求阶段的分辨率、时长和视频输入事实。
 - 变更文件：`plugin.js`、`golden.json`、`README.md`、`docs/downstream-seedance-integration.md` 和本文件；未增删目录或职责文件。
-- 验证：`go run . plugin lint /opt/qlh-main/new-api-video-gateway-plugin/plugin.js` 通过；`go run . plugin test /opt/qlh-main/new-api-video-gateway-plugin/plugin.js --fixture /opt/qlh-main/new-api-video-gateway-plugin/golden.json` 通过（54/54）；`node --check plugin.js`、fixture JSON 解析和 `git diff --check` 均通过。
+- 验证：`go run . plugin lint /opt/qlh-main/new-api相关技能/new-api-video-gateway-plugin/plugin.js` 通过；`go run . plugin test /opt/qlh-main/new-api相关技能/new-api-video-gateway-plugin/plugin.js --fixture /opt/qlh-main/new-api相关技能/new-api-video-gateway-plugin/golden.json` 通过（54/54）；`node --check plugin.js`、fixture JSON 解析和 `git diff --check` 均通过。
 
 ### 本次统一请求协议验证
 

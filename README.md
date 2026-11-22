@@ -92,8 +92,8 @@ New API 渠道支持将模型 ID 映射为客户侧别名；映射规则由服�
 在 New API 源码目录执行：
 
 ```sh
-new-api plugin lint /opt/qlh-main/new-api-video-gateway-plugin/plugin.js
-new-api plugin test /opt/qlh-main/new-api-video-gateway-plugin/plugin.js --fixture /opt/qlh-main/new-api-video-gateway-plugin/golden.json
+new-api plugin lint /opt/qlh-main/new-api相关技能/new-api-video-gateway-plugin/plugin.js
+new-api plugin test /opt/qlh-main/new-api相关技能/new-api-video-gateway-plugin/plugin.js --fixture /opt/qlh-main/new-api相关技能/new-api-video-gateway-plugin/golden.json
 ```
 
 测试夹具覆盖 13 个模型、分辨率与时长限制、Wan 自动时长和参考视频计量、token 计量和结构化 `content` 请求、JSON/multipart 解码、图片/音频输入、标准 `/v1/videos` 提交/查询/内容请求、状态映射、渲染和计量事实。
