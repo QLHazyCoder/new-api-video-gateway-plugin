@@ -16,11 +16,13 @@
 
 ## 支持模型
 
-当前显式支持以下 13 个模型：
+当前显式支持以下 15 个模型：
 
 - `grok-imagine-video`
 - `grok-imagine-video-1.5`
 - `seedance-2.0`
+- `seedance-2.5-draft`
+- `seedance-2.5-flash`
 - `seedance-2.5`
 - `seedance-2.0-fast-offical`
 - `seedance-2.0-mini-offical`
@@ -38,8 +40,10 @@
 | --- | --- | --- |
 | `grok-imagine-video` | 480p、720p | 1–15 秒 |
 | `grok-imagine-video-1.5` | 480p、720p、1080p | 1–15 秒 |
-| `seedance-2.0` | 480p、720p | 5–15 秒 |
-| `seedance-2.5` | 480p、720p、1080p | 5–30 秒 |
+| `seedance-2.0` | 480p、720p、1080p、4K | 4–15 秒 |
+| `seedance-2.5` | 480p、720p、1080p、4K | 4–30 秒 |
+| `seedance-2.5-draft` | 480p | 4–30 秒；最多 30 图/10 视频/10 音频 |
+| `seedance-2.5-flash` | 480p、720p | 4–30 秒；最多 10 图/5 视频/5 音频 |
 | `seedance-2.0-fast-offical` | 480p、720p | 4–15 秒 |
 | `seedance-2.0-mini-offical` | 480p、720p | 4–15 秒 |
 | `seedance-2.0-offical` | 480p、720p、1080p | 4–15 秒 |
@@ -54,7 +58,7 @@ New API 渠道支持将模型 ID 映射为客户侧别名；映射规则由服�
 
 ## New API 配置
 
-1. 在根管理员的任务插件页面上传 `plugin.js`，启用 `coder-video-gateway@1.1.0`。
+1. 在根管理员的任务插件页面上传 `plugin.js`，启用 `coder-video-gateway@1.1.1`。
 2. 新建渠道，渠道类型选择 **Task Plugin**，不要选择 OpenAI 类型。
 3. 任务插件选择 `coder-video-gateway`。
 4. Base URL 填写网关地址，例如 `https://coderapi.vip`。
@@ -69,7 +73,7 @@ New API 渠道支持将模型 ID 映射为客户侧别名；映射规则由服�
 
 前两个模型 ID 接受 JSON 图片 URL，也接受 multipart 图片上传；上传文件会转换为 New API 管理的文件占位符。
 
-`seedance-2.0`、`seedance-2.5`、三个 `seedance-2.0-...` 模型、`H3` 和 `wan3.0-official` 使用可公开访问的 HTTP(S) 图片 URL，不接受本地 multipart 图片。四个 `doubao-seedance-...` 模型接受 HTTPS 图片 URL，也不接受本地 multipart 图片。需要让服务读取的素材应使用可访问的 HTTPS 地址，并放入 `input_reference`、`image` 或 `image_url`。
+`seedance-2.0`、`seedance-2.5`、`seedance-2.5-draft`、`seedance-2.5-flash`、三个 `seedance-2.0-...` 模型、`H3` 和 `wan3.0-official` 使用可公开访问的 HTTP(S) 图片 URL，不接受本地 multipart 图片。四个 `doubao-seedance-...` 模型接受 HTTPS 图片 URL，也不接受本地 multipart 图片。需要让服务读取的素材应使用可访问的 HTTPS 地址，并放入 `input_reference`、`image` 或 `image_url`。
 
 全部模型共用 `model`、`prompt`、`duration`、`resolution`、`aspect_ratio` 和单图 `input_reference` 等规范字段；别名相同则归一，冲突则拒绝。多图、参考视频和参考音频按逐模型能力校验，不把不支持的参数静默丢弃。
 
@@ -96,7 +100,7 @@ new-api plugin lint /opt/qlh-main/new-api相关技能/new-api-video-gateway-plug
 new-api plugin test /opt/qlh-main/new-api相关技能/new-api-video-gateway-plugin/plugin.js --fixture /opt/qlh-main/new-api相关技能/new-api-video-gateway-plugin/golden.json
 ```
 
-测试夹具覆盖 13 个模型、分辨率与时长限制、Wan 自动时长和参考视频计量、token 计量和结构化 `content` 请求、JSON/multipart 解码、图片/音频输入、标准 `/v1/videos` 提交/查询/内容请求、状态映射、渲染和计量事实。
+测试夹具覆盖 15 个模型、分辨率与时长限制、Wan 自动时长和参考视频计量、token 计量和结构化 `content` 请求、JSON/multipart 解码、图片/音频输入、标准 `/v1/videos` 提交/查询/内容请求、状态映射、渲染和计量事实。
 
 ## 客户调用示例
 

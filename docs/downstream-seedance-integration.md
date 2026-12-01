@@ -29,8 +29,10 @@ Authorization: Bearer YOUR_API_KEY
 | --- | --- | --- | --- |
 | `grok-imagine-video` | 480p、720p | 1–15 秒 | 不支持 |
 | `grok-imagine-video-1.5` | 480p、720p、1080p | 1–15 秒 | 不支持 |
-| `seedance-2.0` | 480p、720p | 5–15 秒 | 不支持 |
-| `seedance-2.5` | 480p、720p、1080p | 5–30 秒 | 不支持 |
+| `seedance-2.0` | 480p、720p、1080p、4K | 4–15 秒 | 不支持 |
+| `seedance-2.5` | 480p、720p、1080p、4K | 4–30 秒 | 不支持 |
+| `seedance-2.5-draft` | 480p | 4–30 秒 | 不支持 |
+| `seedance-2.5-flash` | 480p、720p | 4–30 秒 | 不支持 |
 | `seedance-2.0-fast-offical` | 480p、720p | 4–15 秒 | 支持 |
 | `seedance-2.0-mini-offical` | 480p、720p | 4–15 秒 | 支持 |
 | `seedance-2.0-offical` | 480p、720p、1080p | 4–15 秒 | 支持 |
@@ -47,6 +49,8 @@ Authorization: Bearer YOUR_API_KEY
 | --- | --- | --- | --- | --- |
 | 两个 `grok-imagine-video` 模型 | 单张 | 不支持 | 不支持 | 支持单张 multipart |
 | `seedance-2.0` | 最多 9 张 | 最多 3 条 | 最多 3 条 | 不支持 |
+| `seedance-2.5-draft` | 最多 30 张 | 最多 10 条 | 最多 10 条 | 不支持 |
+| `seedance-2.5-flash` | 最多 10 张 | 最多 5 条 | 最多 5 条 | 不支持 |
 | `seedance-2.5` | 最多 30 张 | 最多 10 条 | 最多 10 条 | 不支持 |
 | 三个 `seedance-2.0-…offical` 模型 | 最多 9 张 | 最多 3 条 | 最多 3 条 | 不支持 |
 | `H3` | 最多 9 张 | 不支持 | 最多 3 条 | 不支持 |
@@ -178,7 +182,7 @@ Wan 使用统一顶层字段，支持参考图、参考视频和参考音频；�
 | 模型范围 | aspect_ratio |
 | --- | --- |
 | 两个 Grok 模型 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`3:2`、`2:3` |
-| `seedance-2.0`、`seedance-2.5`、三个 `offical` 模型、H3 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4` |
+| `seedance-2.0`、`seedance-2.5`、`seedance-2.5-draft`、`seedance-2.5-flash`、三个 `offical` 模型、H3 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4` |
 | `wan3.0-official` | `adaptive`、`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16` |
 | 四个 `doubao-seedance-…` 模型 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9` |
 
@@ -186,7 +190,7 @@ Wan 使用统一顶层字段，支持参考图、参考视频和参考音频；�
 
 不要发送未列出的任意参数。除 `wan3.0-official` 明确支持 `duration: -1` 和 `ratio: "adaptive"` 外，其他模型不要传这些值；回调、草稿及其他未声明的功能均不属于本文接口范围。一个任务生成一个视频，建议不要传批量数量 `n`。
 
-缺省行为仅用于兼容，建议客户端不要依赖：Grok 必须传时长；`seedance-2.0` 与 `seedance-2.5` 缺省时长为 5 秒；三个 `offical` 模型与 H3 为 4 秒；Wan 缺省时长为 5 秒，传 `-1` 时由模型决定并按最长 30 秒预留，完成后以有效实际用量结算。四个 `doubao-seedance-…` 模型省略时长时由模型确定，费用预估会按模型最大时长预留，成功后使用有效实际用量结算；省略时长不表示请求指定了最大时长。分辨率缺省时 Grok 使用 480p，七个非 `doubao-` 的 Seedance/H3/Wan 模型使用 720p；四个 `doubao-` 模型必须指定分辨率。
+缺省行为仅用于兼容，建议客户端不要依赖：Grok 必须传时长；`seedance-2.0`、`seedance-2.5`、`seedance-2.5-draft`、`seedance-2.5-flash`、三个 `offical` 模型与 H3 缺省时长为 4 秒；Wan 缺省时长为 5 秒，传 `-1` 时由模型决定并按最长 30 秒预留，完成后以有效实际用量结算。四个 `doubao-seedance-…` 模型省略时长时由模型确定，费用预估会按模型最大时长预留，成功后使用有效实际用量结算；省略时长不表示请求指定了最大时长。分辨率缺省时 Grok 与 `seedance-2.5-draft` 使用 480p，其他 Seedance/H3/Wan 模型使用 720p；四个 `doubao-` 模型必须指定分辨率。
 
 ## 4. Seedance 结构化 content 格式
 

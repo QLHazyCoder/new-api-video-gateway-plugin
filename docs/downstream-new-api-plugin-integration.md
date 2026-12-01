@@ -2,7 +2,7 @@
 
 本文面向已经部署 New API、希望把本服务的视频模型接入自己站点的管理员。按照本文即可下载插件、完成安装和渠道配置，再向自己的用户提供视频接口；不需要克隆代码仓库或自行开发插件。
 
-本文对应插件 **Coder Video Gateway 1.1.0**，插件标识为 `coder-video-gateway`。文末第 11 节附有可直接复制安装的完整插件源码；后续更新插件的步骤见第 9 节。
+本文对应插件 **Coder Video Gateway 1.1.1**，插件标识为 `coder-video-gateway`。文末第 11 节附有可直接复制安装的完整插件源码；后续更新插件的步骤见第 9 节。
 
 ## 1. 接入前需要准备什么
 
@@ -36,7 +36,7 @@
 1. 找到本文末尾 **第 11 节“附件：完整插件源码”**，复制整个 JavaScript 代码块的内容。只复制源码，不包含代码块前后的说明或 Markdown 围栏标记。
 2. 用超级管理员账号打开自己 New API 的 **任务插件** 页面，确认 **启用任务插件** 总开关已开启。
 3. 在 **已安装** 标签页点击 **上传插件**，将复制的内容粘贴到 **源码编辑框**；不要粘贴到“从 URL 导入”输入框。
-4. 核对预览中的名称、标识和版本为 `Coder Video Gateway`、`coder-video-gateway`、`1.1.0`，点击 **上传**。
+4. 核对预览中的名称、标识和版本为 `Coder Video Gateway`、`coder-video-gateway`、`1.1.1`，点击 **上传**。
 5. 如果提示需要激活，点击 **立即激活**；回到列表，确认插件已启用、当前版本正确，运行状态为 **已注册 / Registered**。
 6. 安装完成后，继续按第 3 节创建渠道并配置渠道密钥。不要把自己的密钥写进插件源码。
 
@@ -50,16 +50,16 @@
 https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/a560c4dcea109fd2aa62cd89565bcade4190ae00/plugin.js
 ```
 
-也可以直接点击 [下载 plugin.js（1.1.0 当前版本）](https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/main/plugin.js)。打开后应当看到 JavaScript 源码。
+也可以直接点击 [下载 plugin.js（1.1.1 当前版本）](https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/main/plugin.js)。打开后应当看到 JavaScript 源码。
 
 1. 用超级管理员账号打开自己 New API 的 **任务插件** 页面。
 2. 确认页面上的 **启用任务插件** 总开关已开启。
 3. 在 **已安装** 标签页点击 **上传插件**。
 4. 将上述完整地址填入 **从 URL 导入**，点击 **拉取**。
-5. 源码加载后核对预览中的名称、插件标识和版本：`Coder Video Gateway`、`coder-video-gateway`、`1.1.0`。第三方插件能够使用渠道凭据，应核对来源和源码后再安装。
+5. 源码加载后核对预览中的名称、插件标识和版本：`Coder Video Gateway`、`coder-video-gateway`、`1.1.1`。第三方插件能够使用渠道凭据，应核对来源和源码后再安装。
 6. 点击 **上传**。拉取源码只是填充编辑框，不代表已经安装。
 7. 如果提示 **插件已保存，需要激活**，点击 **立即激活**；也可以从该插件的版本页面激活对应版本。
-8. 回到列表，确认插件已启用，当前活动版本是 `1.1.0`，运行状态显示 **已注册 / Registered**。
+8. 回到列表，确认插件已启用，当前活动版本是 `1.1.1`，运行状态显示 **已注册 / Registered**。
 
 不要把仓库首页地址填进源码导入框，例如 `https://github.com/QLHazyCoder/new-api-video-gateway-plugin`；仓库首页不是插件文件。这里直接使用上面的 `plugin.js` 原始文件地址即可。
 
@@ -121,14 +121,16 @@ curl --fail-with-body https://wcf.coderapi.vip/v1/models \
 
 通常从响应的 `data[].id` 读取模型 ID。模型列表可用于核对授权范围，但不保证某个模型当前一定可生成，也不包含完整参数说明。
 
-插件 `1.1.0` 支持以下模型。模型 ID 区分大小写，`offical` 是固定拼写，不要自行改成 `official`。
+插件 `1.1.1` 支持以下模型。模型 ID 区分大小写，`offical` 是固定拼写，不要自行改成 `official`。
 
 | 模型 ID | 插件支持的输出分辨率 | 输出时长 |
 | --- | --- | --- |
 | `grok-imagine-video` | `480p`、`720p` | 1–15 秒 |
 | `grok-imagine-video-1.5` | `480p`、`720p`、`1080p` | 1–15 秒 |
-| `seedance-2.0` | `480p`、`720p` | 5–15 秒 |
-| `seedance-2.5` | `480p`、`720p`、`1080p` | 5–30 秒 |
+| `seedance-2.0` | `480p`、`720p`、`1080p`、`4K` | 4–15 秒 |
+| `seedance-2.5` | `480p`、`720p`、`1080p`、`4K` | 4–30 秒 |
+| `seedance-2.5-draft` | `480p` | 4–30 秒 |
+| `seedance-2.5-flash` | `480p`、`720p` | 4–30 秒 |
 | `seedance-2.0-fast-offical` | `480p`、`720p` | 4–15 秒 |
 | `seedance-2.0-mini-offical` | `480p`、`720p` | 4–15 秒 |
 | `seedance-2.0-offical` | `480p`、`720p`、`1080p` | 4–15 秒 |
@@ -152,7 +154,7 @@ curl --fail-with-body https://wcf.coderapi.vip/v1/models \
 | 模型范围 | 可使用的计量字段 | 定价时的区别 |
 | --- | --- | --- |
 | 两个 Grok 模型 | `duration`、`resolution`、`image_count` | 视频时长按秒；可按输出分辨率区分单价 |
-| 五个 `seedance-…` 模型 | 上述字段，另有 `has_video` | `has_video` 为字符串 `"true"` 或 `"false"`，可区分是否提供参考视频 |
+| 七个 `seedance-…` 模型 | 上述字段，另有 `has_video` | `has_video` 为字符串 `"true"` 或 `"false"`，可区分是否提供参考视频 |
 | `H3` | `duration`、`resolution`、`image_count`、`audio_count` | 可按视频秒数配置，并按业务需要处理输入素材费用 |
 | `wan3.0-official` | `duration`、`resolution`、`image_count`、`input_video_duration` | 按秒计费；`-1` 预留 30 秒，完成态用上游实际参考视频时长覆盖 |
 | 四个 `doubao-seedance-…` 模型 | `tokens`、`duration`、`resolution`、`video_input` | 使用任务 Token 用量时，注意每百万 Token 单价与 Token 数量的单位；`video_input` 为 `"none"` 或 `"video"` |
@@ -327,14 +329,14 @@ https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/main/
 
 交付给最终用户前，请完成：插件激活并注册、渠道启用且分组匹配、模型授权和定价核对、一次任务创建、查询到完成、下载到可播放的视频。仅安装成功或看到模型列表，不代表生成链路已经验收。
 
-## 11. 附件：完整插件源码（1.1.0）
+## 11. 附件：完整插件源码（1.1.1）
 
 以下代码块是 `plugin.js` 的完整内容，可直接复制到 New API **上传插件 → 源码编辑框**，或保存为 UTF-8 编码的 `plugin.js` 后选择文件上传。上传后仍需激活、启用插件并按前文配置渠道。
 
 - 插件名称：`Coder Video Gateway`
 - 插件标识：`coder-video-gateway`
-- 版本：`1.1.0`
-- 源码 SHA-256：`b70af4bccf5ace48bdc6580f00026dee3e6422d6e848731dd367662a1fa939e3`
+- 版本：`1.1.1`
+- 源码 SHA-256：`40e97578fc6d354832a17d0026e190d1dc06a74d4a67ce7e56b1747a21304bde`
 
 复制时仅保留下方 JavaScript 源码，不要包含 Markdown 的三反引号围栏。附件对应本文固定版本；以后升级时，应同时核对新版本源码、插件版本和安装说明。
 
@@ -375,8 +377,10 @@ const EXTENDED_SIZE_OPTIONS = {
 };
 
 const URL_INPUT_CONFIG = {
-  "seedance-2.0": { minDuration: 5, maxDuration: 15, defaultDuration: 5, resolutions: ["480p", "720p"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
-  "seedance-2.5": { minDuration: 5, maxDuration: 30, defaultDuration: 5, resolutions: ["480p", "720p", "1080p"], maxImages: 30, maxVideos: 10, maxAudios: 10 },
+  "seedance-2.0": { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["480p", "720p", "1080p", "4k"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
+  "seedance-2.5": { minDuration: 4, maxDuration: 30, defaultDuration: 4, resolutions: ["480p", "720p", "1080p", "4k"], maxImages: 30, maxVideos: 10, maxAudios: 10 },
+  "seedance-2.5-draft": { minDuration: 4, maxDuration: 30, defaultDuration: 4, defaultResolution: "480p", resolutions: ["480p"], maxImages: 30, maxVideos: 10, maxAudios: 10 },
+  "seedance-2.5-flash": { minDuration: 4, maxDuration: 30, defaultDuration: 4, resolutions: ["480p", "720p"], maxImages: 10, maxVideos: 5, maxAudios: 5 },
   "seedance-2.0-fast-offical": { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["480p", "720p"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
   "seedance-2.0-mini-offical": { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["480p", "720p"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
   "seedance-2.0-offical": { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["480p", "720p", "1080p"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
@@ -384,6 +388,7 @@ const URL_INPUT_CONFIG = {
   "wan3.0-official": { minDuration: 2, maxDuration: 30, defaultDuration: 5, resolutions: ["480p", "720p", "1080p"], maxImages: 10, maxVideos: 5, maxAudios: 5, allowAutoDuration: true },
 };
 const URL_INPUT_MODELS = Object.keys(URL_INPUT_CONFIG);
+const URL_INPUT_480_ONLY_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== H3_MODEL && URL_INPUT_CONFIG[model].resolutions.length === 1; });
 const URL_INPUT_720_ONLY_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== H3_MODEL && URL_INPUT_CONFIG[model].resolutions.length === 2; });
 const URL_INPUT_1080_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== WAN_MODEL && URL_INPUT_CONFIG[model].resolutions.indexOf("1080p") >= 0; });
 const URL_INPUT_RESOLUTIONS = URL_INPUT_CONFIG["seedance-2.5"].resolutions;
@@ -597,10 +602,10 @@ export const meta = {
     en: "Video generation through a standard OpenAI-compatible interface",
     zh: "通过标准 OpenAI 兼容接口提供视频生成服务",
   },
-  version: "1.1.0",
+  version: "1.1.1",
   author: { name: "QLHazyCoder" },
   website: "https://coderapi.vip",
-  baseUrl: "https://wcf.coderapi.vip",
+  baseUrl: "https://coderapi.vip",
   models: VIDEO_MODELS,
   fetchMode: "per_task",
   protocols: ["openai_video"],
@@ -619,6 +624,14 @@ export const meta = {
       examples: [
         { label: "480p 5s", facts: { duration: 5, resolution: "480p", image_count: 0 } },
         { label: "1080p 10s · image", facts: { duration: 10, resolution: "1080p", image_count: 1 } },
+      ],
+    },
+    {
+      models: URL_INPUT_480_ONLY_MODELS,
+      schema: usageSchema(["480p"], true),
+      examples: [
+        { label: "480p 6s", facts: { duration: 6, resolution: "480p", image_count: 0, has_video: "false" } },
+        { label: "480p 8s · reference video", facts: { duration: 8, resolution: "480p", image_count: 0, has_video: "true" } },
       ],
     },
     {
@@ -749,7 +762,7 @@ function durationFor(request, model) {
 
 function normalizeResolution(value, model) {
   const raw = trimmed(value).toLowerCase();
-  const resolution = raw === "480" ? "480p" : raw === "720" ? "720p" : raw === "1080" ? "1080p" : raw;
+  const resolution = raw === "480" ? "480p" : raw === "720" ? "720p" : raw === "1080" ? "1080p" : (raw === "2160" || raw === "2160p") ? "4k" : raw;
   const allowed = isExtended(model) ? EXTENDED_CONFIG[model].resolutions : model === H3_MODEL ? ["720p"] : supportsMultipartInput(model)
     ? model === MULTIPART_CLASSIC
       ? ["480p", "720p"]
@@ -760,7 +773,7 @@ function normalizeResolution(value, model) {
 }
 
 function resolutionFor(request, model) {
-  return hasValue(request.resolution) ? normalizeResolution(request.resolution, model) : supportsMultipartInput(model) ? "480p" : "720p";
+  return hasValue(request.resolution) ? normalizeResolution(request.resolution, model) : supportsMultipartInput(model) ? "480p" : (URL_INPUT_CONFIG[model] && URL_INPUT_CONFIG[model].defaultResolution) || "720p";
 }
 
 function stringValue(value, field) {

@@ -34,8 +34,10 @@ const EXTENDED_SIZE_OPTIONS = {
 };
 
 const URL_INPUT_CONFIG = {
-  "seedance-2.0": { minDuration: 5, maxDuration: 15, defaultDuration: 5, resolutions: ["480p", "720p"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
-  "seedance-2.5": { minDuration: 5, maxDuration: 30, defaultDuration: 5, resolutions: ["480p", "720p", "1080p"], maxImages: 30, maxVideos: 10, maxAudios: 10 },
+  "seedance-2.0": { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["480p", "720p", "1080p", "4k"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
+  "seedance-2.5": { minDuration: 4, maxDuration: 30, defaultDuration: 4, resolutions: ["480p", "720p", "1080p", "4k"], maxImages: 30, maxVideos: 10, maxAudios: 10 },
+  "seedance-2.5-draft": { minDuration: 4, maxDuration: 30, defaultDuration: 4, defaultResolution: "480p", resolutions: ["480p"], maxImages: 30, maxVideos: 10, maxAudios: 10 },
+  "seedance-2.5-flash": { minDuration: 4, maxDuration: 30, defaultDuration: 4, resolutions: ["480p", "720p"], maxImages: 10, maxVideos: 5, maxAudios: 5 },
   "seedance-2.0-fast-offical": { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["480p", "720p"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
   "seedance-2.0-mini-offical": { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["480p", "720p"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
   "seedance-2.0-offical": { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["480p", "720p", "1080p"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
@@ -43,6 +45,7 @@ const URL_INPUT_CONFIG = {
   "wan3.0-official": { minDuration: 2, maxDuration: 30, defaultDuration: 5, resolutions: ["480p", "720p", "1080p"], maxImages: 10, maxVideos: 5, maxAudios: 5, allowAutoDuration: true },
 };
 const URL_INPUT_MODELS = Object.keys(URL_INPUT_CONFIG);
+const URL_INPUT_480_ONLY_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== H3_MODEL && URL_INPUT_CONFIG[model].resolutions.length === 1; });
 const URL_INPUT_720_ONLY_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== H3_MODEL && URL_INPUT_CONFIG[model].resolutions.length === 2; });
 const URL_INPUT_1080_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== WAN_MODEL && URL_INPUT_CONFIG[model].resolutions.indexOf("1080p") >= 0; });
 const URL_INPUT_RESOLUTIONS = URL_INPUT_CONFIG["seedance-2.5"].resolutions;
@@ -256,7 +259,7 @@ export const meta = {
     en: "Video generation through a standard OpenAI-compatible interface",
     zh: "通过标准 OpenAI 兼容接口提供视频生成服务",
   },
-  version: "1.1.0",
+  version: "1.1.1",
   author: { name: "QLHazyCoder" },
   website: "https://coderapi.vip",
   baseUrl: "https://coderapi.vip",
@@ -278,6 +281,14 @@ export const meta = {
       examples: [
         { label: "480p 5s", facts: { duration: 5, resolution: "480p", image_count: 0 } },
         { label: "1080p 10s · image", facts: { duration: 10, resolution: "1080p", image_count: 1 } },
+      ],
+    },
+    {
+      models: URL_INPUT_480_ONLY_MODELS,
+      schema: usageSchema(["480p"], true),
+      examples: [
+        { label: "480p 6s", facts: { duration: 6, resolution: "480p", image_count: 0, has_video: "false" } },
+        { label: "480p 8s · reference video", facts: { duration: 8, resolution: "480p", image_count: 0, has_video: "true" } },
       ],
     },
     {
@@ -408,7 +419,7 @@ function durationFor(request, model) {
 
 function normalizeResolution(value, model) {
   const raw = trimmed(value).toLowerCase();
-  const resolution = raw === "480" ? "480p" : raw === "720" ? "720p" : raw === "1080" ? "1080p" : raw;
+  const resolution = raw === "480" ? "480p" : raw === "720" ? "720p" : raw === "1080" ? "1080p" : (raw === "2160" || raw === "2160p") ? "4k" : raw;
   const allowed = isExtended(model) ? EXTENDED_CONFIG[model].resolutions : model === H3_MODEL ? ["720p"] : supportsMultipartInput(model)
     ? model === MULTIPART_CLASSIC
       ? ["480p", "720p"]
@@ -419,7 +430,7 @@ function normalizeResolution(value, model) {
 }
 
 function resolutionFor(request, model) {
-  return hasValue(request.resolution) ? normalizeResolution(request.resolution, model) : supportsMultipartInput(model) ? "480p" : "720p";
+  return hasValue(request.resolution) ? normalizeResolution(request.resolution, model) : supportsMultipartInput(model) ? "480p" : (URL_INPUT_CONFIG[model] && URL_INPUT_CONFIG[model].defaultResolution) || "720p";
 }
 
 function stringValue(value, field) {
