@@ -47,7 +47,7 @@
 本教程的固定版本源码地址为：
 
 ```text
-https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/a560c4dcea109fd2aa62cd89565bcade4190ae00/plugin.js
+https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/6d02a42/plugin.js
 ```
 
 也可以直接点击 [下载 plugin.js（1.1.1 当前版本）](https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/main/plugin.js)。打开后应当看到 JavaScript 源码。
@@ -67,7 +67,7 @@ https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/a560c
 
 如果 URL 导入提示“无法在浏览器中拉取”，可能是当前浏览器无法访问原始文件主机或跨域请求失败。可以改用下面的方式，不需要修改 New API 的代理配置：
 
-1. 打开 [plugin.js 固定版本下载地址](https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/a560c4dcea109fd2aa62cd89565bcade4190ae00/plugin.js)，将原始内容保存为 `plugin.js`；不要保存成网页 HTML。
+1. 打开 [plugin.js 固定版本下载地址](https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/6d02a42/plugin.js)，将原始内容保存为 `plugin.js`；不要保存成网页 HTML。
 2. 在 **上传插件** 窗口点击 **选择文件**，选中这个 `.js` 文件，或把完整源码粘贴进源码编辑框。
 3. 继续执行上传、激活、启用和运行状态核对。
 
