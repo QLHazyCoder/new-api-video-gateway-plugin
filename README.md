@@ -52,13 +52,13 @@
 | `doubao-seedance-2-0-260128` | 480p、720p、1080p、4K | 4–15 秒 |
 | `doubao-seedance-2-0-fast-260128` | 480p、720p | 4–15 秒 |
 | `doubao-seedance-2-0-mini-260615` | 480p、720p | 4–15 秒 |
-| `doubao-seedance-2-5-260628` | 480p、720p、1080p | 4–30 秒 |
+| `doubao-seedance-2-5-260628` | 480p、720p、1080p、4K | 4–30 秒 |
 
 New API 渠道支持将模型 ID 映射为客户侧别名；映射规则由服务配置决定。
 
 ## New API 配置
 
-1. 在根管理员的任务插件页面上传 `plugin.js`，启用 `coder-video-gateway@1.1.1`。
+1. 在根管理员的任务插件页面上传 `plugin.js`，启用 `coder-video-gateway@1.1.2`。
 2. 新建渠道，渠道类型选择 **Task Plugin**，不要选择 OpenAI 类型。
 3. 任务插件选择 `coder-video-gateway`。
 4. Base URL 填写网关地址，例如 `https://coderapi.vip`。

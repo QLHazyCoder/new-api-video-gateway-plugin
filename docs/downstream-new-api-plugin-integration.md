@@ -2,7 +2,7 @@
 
 本文面向已经部署 New API、希望把本服务的视频模型接入自己站点的管理员。按照本文即可下载插件、完成安装和渠道配置，再向自己的用户提供视频接口；不需要克隆代码仓库或自行开发插件。
 
-本文对应插件 **Coder Video Gateway 1.1.1**，插件标识为 `coder-video-gateway`。文末第 11 节附有可直接复制安装的完整插件源码；后续更新插件的步骤见第 9 节。
+本文对应插件 **Coder Video Gateway 1.1.2**，插件标识为 `coder-video-gateway`。文末第 11 节附有可直接复制安装的完整插件源码；后续更新插件的步骤见第 9 节。
 
 ## 1. 接入前需要准备什么
 
@@ -36,42 +36,15 @@
 1. 找到本文末尾 **第 11 节“附件：完整插件源码”**，复制整个 JavaScript 代码块的内容。只复制源码，不包含代码块前后的说明或 Markdown 围栏标记。
 2. 用超级管理员账号打开自己 New API 的 **任务插件** 页面，确认 **启用任务插件** 总开关已开启。
 3. 在 **已安装** 标签页点击 **上传插件**，将复制的内容粘贴到 **源码编辑框**；不要粘贴到“从 URL 导入”输入框。
-4. 核对预览中的名称、标识和版本为 `Coder Video Gateway`、`coder-video-gateway`、`1.1.1`，点击 **上传**。
+4. 核对预览中的名称、标识和版本为 `Coder Video Gateway`、`coder-video-gateway`、`1.1.2`，点击 **上传**。
 5. 如果提示需要激活，点击 **立即激活**；回到列表，确认插件已启用、当前版本正确，运行状态为 **已注册 / Registered**。
 6. 安装完成后，继续按第 3 节创建渠道并配置渠道密钥。不要把自己的密钥写进插件源码。
 
 也可以将复制的源码保存成 UTF-8 编码的 `plugin.js` 文件，再使用上传窗口的 **选择文件** 导入。下面两种方式供需要 URL 导入或文件下载的用户使用。
 
-### 方式二：直接从 URL 导入
+### 方式二：保存附件源码为文件
 
-本教程的固定版本源码地址为：
-
-```text
-https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/6d02a42/plugin.js
-```
-
-也可以直接点击 [下载 plugin.js（1.1.1 当前版本）](https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/main/plugin.js)。打开后应当看到 JavaScript 源码。
-
-1. 用超级管理员账号打开自己 New API 的 **任务插件** 页面。
-2. 确认页面上的 **启用任务插件** 总开关已开启。
-3. 在 **已安装** 标签页点击 **上传插件**。
-4. 将上述完整地址填入 **从 URL 导入**，点击 **拉取**。
-5. 源码加载后核对预览中的名称、插件标识和版本：`Coder Video Gateway`、`coder-video-gateway`、`1.1.1`。第三方插件能够使用渠道凭据，应核对来源和源码后再安装。
-6. 点击 **上传**。拉取源码只是填充编辑框，不代表已经安装。
-7. 如果提示 **插件已保存，需要激活**，点击 **立即激活**；也可以从该插件的版本页面激活对应版本。
-8. 回到列表，确认插件已启用，当前活动版本是 `1.1.1`，运行状态显示 **已注册 / Registered**。
-
-不要把仓库首页地址填进源码导入框，例如 `https://github.com/QLHazyCoder/new-api-video-gateway-plugin`；仓库首页不是插件文件。这里直接使用上面的 `plugin.js` 原始文件地址即可。
-
-### 方式三：下载文件后上传，或粘贴源码
-
-如果 URL 导入提示“无法在浏览器中拉取”，可能是当前浏览器无法访问原始文件主机或跨域请求失败。可以改用下面的方式，不需要修改 New API 的代理配置：
-
-1. 打开 [plugin.js 固定版本下载地址](https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/6d02a42/plugin.js)，将原始内容保存为 `plugin.js`；不要保存成网页 HTML。
-2. 在 **上传插件** 窗口点击 **选择文件**，选中这个 `.js` 文件，或把完整源码粘贴进源码编辑框。
-3. 继续执行上传、激活、启用和运行状态核对。
-
-只需要这个单独的 `plugin.js` 文件。安装本插件不需要上传整份仓库、运行 Node.js、修改 New API 源码或为它另建接口路由。
+从本文第 11 节的完整源码代码块复制 JavaScript，保存为 UTF-8 编码的 `plugin.js`，然后在任务插件上传窗口选择该文件。1.1.2 版本提供 RollDek Seedance 2.5 的 4K 参数。
 
 ## 3. 创建视频渠道
 
@@ -121,7 +94,7 @@ curl --fail-with-body https://wcf.coderapi.vip/v1/models \
 
 通常从响应的 `data[].id` 读取模型 ID。模型列表可用于核对授权范围，但不保证某个模型当前一定可生成，也不包含完整参数说明。
 
-插件 `1.1.1` 支持以下模型。模型 ID 区分大小写，`offical` 是固定拼写，不要自行改成 `official`。
+插件 `1.1.2` 支持以下模型。模型 ID 区分大小写，`offical` 是固定拼写，不要自行改成 `official`。
 
 | 模型 ID | 插件支持的输出分辨率 | 输出时长 |
 | --- | --- | --- |
@@ -139,7 +112,7 @@ curl --fail-with-body https://wcf.coderapi.vip/v1/models \
 | `doubao-seedance-2-0-260128` | `480p`、`720p`、`1080p`、`4k` | 4–15 秒 |
 | `doubao-seedance-2-0-fast-260128` | `480p`、`720p` | 4–15 秒 |
 | `doubao-seedance-2-0-mini-260615` | `480p`、`720p` | 4–15 秒 |
-| `doubao-seedance-2-5-260628` | `480p`、`720p`、`1080p` | 4–30 秒 |
+| `doubao-seedance-2-5-260628` | `480p`、`720p`、`1080p`、`4k` | 4–30 秒 |
 
 **表中列的是插件能识别的最大范围，实际调用还必须符合所选服务分组的限制。** 例如，某个服务分组仅提供 720p 时，不能因为插件支持 1080p 就向该分组提交 1080p。请同时核对服务分组说明。
 
@@ -292,26 +265,16 @@ curl --fail-with-body "$LOCAL_BASE_URL/v1/videos/$VIDEO_ID/content" \
 
 ## 9. 插件更新与回退
 
-最新源码直达地址为：
+本节第 11 节的完整源码对应 `coder-video-gateway@1.1.2`。更新时，复制第 11 节的完整 JavaScript，按第 2 节上传新版本并激活。回到插件列表确认活动版本为 `1.1.2` 且状态为 **已注册 / Registered**，再核对渠道绑定与已开放模型。
 
-```text
-https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/main/plugin.js
-```
-
-这条地址随发布更新；第 2 节固定版本地址保持不变。插件上传到你的 New API 后不会自动跟随此地址升级。
-
-更新前，记录当前活动版本，并备份涉及的渠道和价格配置。在任务插件列表选择 **上传新版本**，导入新源码，核对插件标识仍是 `coder-video-gateway`，再上传并激活新版本。最后确认插件已启用、运行状态已注册，重新核对原渠道绑定和模型列表。
-
-更新插件不代表新模型已经写入已有渠道，也不会自动给新模型定价；新增模型需要同时检查服务密钥授权、本地渠道模型和本地模型定价。
-
-出现问题时，先保留报错和任务 ID，可在插件详情的 **版本** 页面使用 **激活 / 回滚** 切回仍保留的旧版本。保留已有版本，尤其不要在仍有排队或生成中任务时直接删除插件或旧版本。不要通过关闭整个任务插件总开关来尝试回退单个插件。
+如果新版本有问题，可以在任务插件的版本页面激活此前保留的版本。保留排队中的任务完成所需版本。
 
 ## 10. 常见问题
 
 | 现象 | 检查与处理 |
 | --- | --- |
 | 找不到任务插件页面 | 确认使用超级管理员账号，并检查 New API 版本是否具备 Task Plugin v1 及视频能力 |
-| 从 URL 导入失败 | 使用本文原始文件地址；导入请求由浏览器发起，可以改为下载 `.js` 后上传或粘贴源码 |
+| 安装 1.1.2 | 使用本文第 11 节的完整源码，可粘贴上传或保存为 `.js` 文件上传 |
 | 上传成功但渠道列表里没有插件 | 确认任务插件总开关、单插件启用、活动版本和“已注册”状态；新增渠道的管理员还需具备插件绑定权限 |
 | 提示编译失败或声明不支持 | 阅读插件运行错误；核对宿主功能与插件版本，不要把 HTML 文件当插件上传 |
 | 提示插件或路由冲突 | 按报错中列出的冲突对象检查已有配置，不强制覆盖或停用其他仍在使用的插件 |
@@ -329,14 +292,14 @@ https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/main/
 
 交付给最终用户前，请完成：插件激活并注册、渠道启用且分组匹配、模型授权和定价核对、一次任务创建、查询到完成、下载到可播放的视频。仅安装成功或看到模型列表，不代表生成链路已经验收。
 
-## 11. 附件：完整插件源码（1.1.1）
+## 11. 附件：完整插件源码（1.1.2）
 
 以下代码块是 `plugin.js` 的完整内容，可直接复制到 New API **上传插件 → 源码编辑框**，或保存为 UTF-8 编码的 `plugin.js` 后选择文件上传。上传后仍需激活、启用插件并按前文配置渠道。
 
 - 插件名称：`Coder Video Gateway`
 - 插件标识：`coder-video-gateway`
-- 版本：`1.1.1`
-- 源码 SHA-256：`40e97578fc6d354832a17d0026e190d1dc06a74d4a67ce7e56b1747a21304bde`
+- 版本：`1.1.2`
+- 源码 SHA-256：`d429f96da9a383c1ff8109dcb245590a306bc84e60e54fb03d105333f1c23cdf`
 
 复制时仅保留下方 JavaScript 源码，不要包含 Markdown 的三反引号围栏。附件对应本文固定版本；以后升级时，应同时核对新版本源码、插件版本和安装说明。
 
@@ -351,7 +314,7 @@ const EXTENDED_CONFIG = {
   "doubao-seedance-2-0-260128": { maxDuration: 15, resolutions: ["480p", "720p", "1080p", "4k"] },
   "doubao-seedance-2-0-fast-260128": { maxDuration: 15, resolutions: ["480p", "720p"] },
   "doubao-seedance-2-0-mini-260615": { maxDuration: 15, resolutions: ["480p", "720p"] },
-  "doubao-seedance-2-5-260628": { maxDuration: 30, resolutions: ["480p", "720p", "1080p"] },
+  "doubao-seedance-2-5-260628": { maxDuration: 30, resolutions: ["480p", "720p", "1080p", "4k"] },
 };
 const EXTENDED_MODELS = Object.keys(EXTENDED_CONFIG);
 const EXTENDED_ASPECT_RATIOS = ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4"];
@@ -602,7 +565,7 @@ export const meta = {
     en: "Video generation through a standard OpenAI-compatible interface",
     zh: "通过标准 OpenAI 兼容接口提供视频生成服务",
   },
-  version: "1.1.1",
+  version: "1.1.2",
   author: { name: "QLHazyCoder" },
   website: "https://coderapi.vip",
   baseUrl: "https://coderapi.vip",

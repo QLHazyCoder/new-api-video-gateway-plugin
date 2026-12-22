@@ -1271,7 +1271,7 @@
       "expectedError": "use 480p, 720p"
     },
     {
-      "name": "rejects 4k for Seedance 2.5",
+      "name": "accepts 4k for Seedance 2.5",
       "hook": "protocols",
       "path": [
         "openai_video",
@@ -1292,7 +1292,53 @@
           "upstreamModel": "doubao-seedance-2-5-260628"
         }
       ],
-      "expectedError": "use 480p, 720p, 1080p"
+      "expected": {
+        "kind": "submit",
+        "model": "doubao-seedance-2-5-260628",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "doubao-seedance-2-5-260628",
+          "prompt": "A slow camera move",
+          "resolution": "4k",
+          "aspect_ratio": "16:9",
+          "duration": 6
+        }
+      }
+    },
+    {
+      "name": "accepts the 4k pixel-size alias for Seedance 2.5",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "doubao-seedance-2-5-260628",
+              "prompt": "A slow camera move",
+              "duration": 6,
+              "size": "3840x2160"
+            }
+          },
+          "model": "doubao-seedance-2-5-260628",
+          "upstreamModel": "doubao-seedance-2-5-260628"
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "doubao-seedance-2-5-260628",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "doubao-seedance-2-5-260628",
+          "prompt": "A slow camera move",
+          "resolution": "4k",
+          "aspect_ratio": "16:9",
+          "duration": 6
+        }
+      }
     },
     {
       "name": "rejects Extended Seedance duration above the model limit",
