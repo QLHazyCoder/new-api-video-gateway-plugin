@@ -41,7 +41,7 @@
 | 模型 ID | 分辨率 | 时长与输入限制 |
 | --- | --- | --- |
 | `grok-imagine-video` | 480p、720p | 1–15 秒 |
-| `grok-imagine-video-1.5` | 480p、720p、1080p | 1–15 秒 |
+| `grok-imagine-video-1.5` | 480p、720p、1080p | 1–15 秒；最多 14 张公开参考图，参考图数组限 480p、720p |
 | `seedance-2.0` | 480p、720p、1080p、4K | 4–15 秒 |
 | `seedance-2.5` | 480p、720p、1080p、4K | 4–30 秒 |
 | `seedance-2.5-draft` | 480p | 4–30 秒；最多 30 图/10 视频/10 音频 |
@@ -62,7 +62,7 @@ New API 渠道支持将模型 ID 映射为客户侧别名；映射规则由服�
 
 ## New API 配置
 
-1. 在根管理员的任务插件页面上传 `plugin.js`，启用 `coder-video-gateway@1.2.2`。
+1. 在根管理员的任务插件页面上传 `plugin.js`，启用 `coder-video-gateway@1.3.2`。
 2. 新建渠道，渠道类型选择 **Task Plugin**，不要选择 OpenAI 类型。
 3. 任务插件选择 `coder-video-gateway`。
 4. Base URL 填写网关地址，例如 `https://coderapi.vip`。
@@ -77,9 +77,13 @@ New API 渠道支持将模型 ID 映射为客户侧别名；映射规则由服�
 
 前两个模型 ID 接受 JSON 图片 URL，也接受 multipart 图片上传；上传文件会转换为 New API 管理的文件占位符。
 
+`grok-imagine-video-1.5` 使用 `reference_image_urls` 接收公开参考图数组。仅传参考图数组时需要非空提示词。调用此模型时省略 `generate_audio`。
+
 `seedance-2.0`、`seedance-2.5`、`seedance-2.5-draft`、`seedance-2.5-flash`、三个 `seedance-2.0-...` 模型、`H3` 和 `wan3.0-official` 使用可公开访问的 HTTP(S) 图片 URL，不接受本地 multipart 图片。四个 `doubao-seedance-...` 模型接受 HTTPS 图片 URL，也不接受本地 multipart 图片。需要让服务读取的素材应使用可访问的 HTTPS 地址，并放入 `input_reference`、`image` 或 `image_url`。
 
 全部模型共用 `model`、`prompt`、`duration`、`resolution`、`aspect_ratio` 和单图 `input_reference` 等规范字段；别名相同则归一，冲突则拒绝。多图、参考视频和参考音频按逐模型能力校验，不把不支持的参数静默丢弃。
+
+Grok 模型继续接受兼容字段 `size`。像素尺寸会解析为规范的 `aspect_ratio` 和 `resolution`，例如 `1280x720` 对应 `16:9` 和 `720p`。与显式比例或分辨率冲突时请求会被拒绝。新请求应直接使用 `aspect_ratio` 和 `resolution`。
 
 三个 `offical` 模型和四个 `doubao-seedance-...` 模型还接受结构化 JSON `content`，包含 `text`、`image_url`、`video_url`、`audio_url`。使用该格式时文本和媒体全部放进 `content`，不与顶层 `prompt` 或参考媒体字段混用；控制参数仍放顶层。三个 `offical` 模型为 4–15 秒、最多 9 图/3 视频/3 音频、五种固定比例；四个 `doubao-seedance-...` 模型按各自时长、分辨率和比例校验。`wan3.0-official` 使用统一顶层字段，支持 `adaptive`、`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`、`prompt_extend` 和 `watermark`。`watermark` 仅 Wan 和四个 `doubao-` 模型接受。详细支持范围、默认值和完整示例见下游指南。
 

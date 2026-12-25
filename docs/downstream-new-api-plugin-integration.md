@@ -2,7 +2,7 @@
 
 本文面向已经部署 New API、希望把本服务的视频模型接入自己站点的管理员。按照本文即可下载插件、完成安装和渠道配置，再向自己的用户提供视频接口；不需要克隆代码仓库或自行开发插件。
 
-本文对应插件 **Coder Video Gateway 1.2.2**，插件标识为 `coder-video-gateway`。文末第 11 节附有可直接复制安装的完整插件源码；后续更新插件的步骤见第 9 节。
+本文对应插件 **Coder Video Gateway 1.3.2**，插件标识为 `coder-video-gateway`。文末第 11 节附有可直接复制安装的完整插件源码；后续更新插件的步骤见第 9 节。
 
 ## 1. 接入前需要准备什么
 
@@ -36,7 +36,7 @@
 1. 找到本文末尾 **第 11 节“附件：完整插件源码”**，复制整个 JavaScript 代码块的内容。只复制源码，不包含代码块前后的说明或 Markdown 围栏标记。
 2. 用超级管理员账号打开自己 New API 的 **任务插件** 页面，确认 **启用任务插件** 总开关已开启。
 3. 在 **已安装** 标签页点击 **上传插件**，将复制的内容粘贴到 **源码编辑框**；不要粘贴到“从 URL 导入”输入框。
-4. 核对预览中的名称、标识和版本为 `Coder Video Gateway`、`coder-video-gateway`、`1.2.2`，点击 **上传**。
+4. 核对预览中的名称、标识和版本为 `Coder Video Gateway`、`coder-video-gateway`、`1.3.2`，点击 **上传**。
 5. 如果提示需要激活，点击 **立即激活**；回到列表，确认插件已启用、当前版本正确，运行状态为 **已注册 / Registered**。
 6. 安装完成后，继续按第 3 节创建渠道并配置渠道密钥。不要把自己的密钥写进插件源码。
 
@@ -90,12 +90,12 @@ curl --fail-with-body https://wcf.coderapi.vip/v1/models \
 
 通常从响应的 `data[].id` 读取模型 ID。模型列表可用于核对授权范围，但不保证某个模型当前一定可生成，也不包含完整参数说明。
 
-插件 `1.2.2` 支持以下模型。模型 ID 区分大小写，`offical` 是固定拼写，不要自行改成 `official`。
+插件 `1.3.2` 支持以下模型。模型 ID 区分大小写，`offical` 是固定拼写，不要自行改成 `official`。
 
 | 模型 ID | 插件支持的输出分辨率 | 输出时长 |
 | --- | --- | --- |
 | `grok-imagine-video` | `480p`、`720p` | 1–15 秒 |
-| `grok-imagine-video-1.5` | `480p`、`720p`、`1080p` | 1–15 秒 |
+| `grok-imagine-video-1.5` | `480p`、`720p`、`1080p`（参考图数组限 `480p`、`720p`） | 1–15 秒 |
 | `seedance-2.0` | `480p`、`720p`、`1080p`、`4K` | 4–15 秒 |
 | `seedance-2.5` | `480p`、`720p`、`1080p`、`4K` | 4–30 秒 |
 | `seedance-2.5-draft` | `480p` | 4–30 秒 |
@@ -240,7 +240,7 @@ curl --fail-with-body "$LOCAL_BASE_URL/v1/videos/$VIDEO_ID/content" \
 
 安装插件不会额外增加本地素材上传能力，输入方式仍受模型限制：
 
-- 两个 Grok 模型支持单图 URL，也支持单张本地图片 multipart 上传。
+- 两个 Grok 模型都可用 URL 或 multipart 上传一张首帧。`grok-imagine-video-1.5` 还可用 `reference_image_urls` 传最多 14 张公开参考图。调用 1.5 时省略 `generate_audio`。
 - 其他当前支持的模型使用公开可访问的素材 URL；本地图片应先上传到媒体存储取得 URL，再提交图生视频请求。素材地址在任务处理期间需要保持可读取。
 - `H3` 支持图片和音频参考，不接受参考视频。
 - `wan3.0-official` 支持 480p/720p/1080p、2–30 秒、`adaptive`/`21:9`/`16:9`/`4:3`/`1:1`/`3:4`/`9:16`，最多 10 张图片、5 条参考视频、5 条参考音频；可选 `prompt_extend` 和 `watermark`。
@@ -265,7 +265,7 @@ curl --fail-with-body "$LOCAL_BASE_URL/v1/videos/$VIDEO_ID/content" \
 
 ## 9. 插件更新与回退
 
-更新到 1.2.2 时，使用第 11 节的完整源码，在你的 New API 中上传并激活该版本。
+更新到 1.3.2 时，使用第 11 节的完整源码，在你的 New API 中上传并激活该版本。
 
 更新前记录当前活动版本并备份相关渠道和价格配置。上传新版本后核对插件标识、活动版本、启用状态和运行状态，再复核渠道模型列表。
 
@@ -276,7 +276,7 @@ curl --fail-with-body "$LOCAL_BASE_URL/v1/videos/$VIDEO_ID/content" \
 | 现象 | 检查与处理 |
 | --- | --- |
 | 找不到任务插件页面 | 确认使用超级管理员账号，并检查 New API 版本是否具备 Task Plugin v1 及视频能力 |
-| 安装 1.2.2 | 复制第 11 节的完整源码，或保存为 `.js` 文件上传 |
+| 安装 1.3.2 | 复制第 11 节的完整源码，或保存为 `.js` 文件上传 |
 | 上传成功但渠道列表里没有插件 | 确认任务插件总开关、单插件启用、活动版本和“已注册”状态；新增渠道的管理员还需具备插件绑定权限 |
 | 提示编译失败或声明不支持 | 阅读插件运行错误；核对宿主功能与插件版本，不要把 HTML 文件当插件上传 |
 | 提示插件或路由冲突 | 按报错中列出的冲突对象检查已有配置，不强制覆盖或停用其他仍在使用的插件 |
@@ -294,18 +294,19 @@ curl --fail-with-body "$LOCAL_BASE_URL/v1/videos/$VIDEO_ID/content" \
 
 交付给最终用户前，请完成：插件激活并注册、渠道启用且分组匹配、模型授权和定价核对、一次任务创建、查询到完成、下载到可播放的视频。仅安装成功或看到模型列表，不代表生成链路已经验收。
 
-## 11. 附件：完整插件源码（1.2.2）
+## 11. 附件：完整插件源码（1.3.2）
 
 复制下面的 JavaScript 源码到 New API 的上传插件窗口，或保存为 UTF-8 编码的 `plugin.js` 后上传。
 
 - 插件标识 `coder-video-gateway`
-- 版本 `1.2.2`
-- 源码 SHA-256 `19c9a272bcf2c377d5e69bcee6bcd4b801305e83b1bb16bea148457a5adc9509`
+- 版本 `1.3.2`
+- 源码 SHA-256 `83c4c79940c807449c5f79545c680bde954827e929731d00bf6aadb5572ef496`
 
 ```javascript
 const MULTIPART_CLASSIC = "grok-imagine-video";
 const MULTIPART_15 = "grok-imagine-video-1.5";
 const MULTIPART_MODELS = [MULTIPART_CLASSIC, MULTIPART_15];
+const REFERENCE_IMAGE_FIELDS = ["reference_image_urls", "images", "image_urls"];
 const H3_MODEL = "H3";
 const WAN_MODEL = "wan3.0-official";
 const MUSE_MODELS = ["muse-video-2.0", "muse-video-2.0-60s"];
@@ -571,7 +572,7 @@ export const meta = {
     en: "Video generation through a standard OpenAI-compatible interface",
     zh: "通过标准 OpenAI 兼容接口提供视频生成服务",
   },
-  version: "1.2.2",
+  version: "1.3.2",
   author: { name: "QLHazyCoder" },
   website: "https://coderapi.vip",
   baseUrl: "https://coderapi.vip",
@@ -593,6 +594,7 @@ export const meta = {
       examples: [
         { label: "480p 5s", facts: { duration: 5, resolution: "480p", image_count: 0 } },
         { label: "1080p 10s · image", facts: { duration: 10, resolution: "1080p", image_count: 1 } },
+        { label: "720p 5s · two references", facts: { duration: 5, resolution: "720p", image_count: 2 } },
       ],
     },
     {
@@ -745,7 +747,20 @@ function normalizeResolution(value, model) {
 }
 
 function resolutionFor(request, model) {
-  return hasValue(request.resolution) ? normalizeResolution(request.resolution, model) : supportsMultipartInput(model) ? "480p" : (URL_INPUT_CONFIG[model] && URL_INPUT_CONFIG[model].defaultResolution) || "720p";
+  const rawSize = trimmed(request.size).toLowerCase().replace(/\s/g, "");
+  const pixelSize = supportsMultipartInput(model) && hasOwn(SIZE_TO_ASPECT_RATIO, rawSize) ? /^(\d+)x(\d+)$/.exec(rawSize) : null;
+  const shorterSide = pixelSize ? Math.min(Number(pixelSize[1]), Number(pixelSize[2])) : 0;
+  let sizeResolution = "";
+  if (pixelSize && shorterSide >= 1080) sizeResolution = "1080p";
+  else if (pixelSize && shorterSide >= 720) sizeResolution = "720p";
+  else if (pixelSize) sizeResolution = "480p";
+  const suppliedResolution = hasValue(request.resolution) ? normalizeResolution(request.resolution, model) : "";
+  if (sizeResolution && suppliedResolution && sizeResolution !== suppliedResolution) {
+    throw new Error("size and resolution must describe the same output resolution");
+  }
+  if (suppliedResolution) return suppliedResolution;
+  if (sizeResolution) return normalizeResolution(sizeResolution, model);
+  return supportsMultipartInput(model) ? "480p" : (URL_INPUT_CONFIG[model] && URL_INPUT_CONFIG[model].defaultResolution) || "720p";
 }
 
 function stringValue(value, field) {
@@ -914,6 +929,7 @@ function hasReferenceVideo(request) {
 
 function actionFor(request, model = request.model) {
   if (request.previous_video) return "video_to_video";
+  if (model === MULTIPART_15 && request.reference_image_urls && request.reference_image_urls.length) return "reference_to_video";
   if (MUSE_MODELS.includes(model) && audioCount(request) > 0) return "reference_to_video";
   if (hasReferenceVideo(request)) return "reference_to_video";
   if (imageCount(request) > 0) return "image_to_video";
@@ -922,9 +938,6 @@ function actionFor(request, model = request.model) {
 
 function normalizeMultipartVideoRequest(request, model, uploadedFile) {
   for (const field of [
-    "reference_image_urls",
-    "images",
-    "image_urls",
     "reference_video_urls",
     "reference_audio_urls",
     "first_frame_image_url",
@@ -941,6 +954,11 @@ function normalizeMultipartVideoRequest(request, model, uploadedFile) {
   ]) {
     if (hasOwn(request, field) && hasValue(request[field])) throw new Error(field + " is not supported by " + model);
   }
+  const references = aliasValue(request, REFERENCE_IMAGE_FIELDS, "reference images", function (value, field) {
+    if (model !== MULTIPART_15) throw new Error(field + " is not supported by " + model);
+    if (Array.isArray(value) && value.length > 14) throw new Error(model + " accepts at most 14 reference images");
+    return publicURLArray(value, field);
+  });
   const image = imageFromRequest(request, model, uploadedFile);
   const prompt = hasValue(request.prompt) ? stringValue(request.prompt, "prompt") : "";
   if (!prompt && !image) throw new Error("prompt is required when no image is provided");
@@ -949,11 +967,18 @@ function normalizeMultipartVideoRequest(request, model, uploadedFile) {
     duration: durationFor(request, model),
     resolution: resolutionFor(request, model),
   };
+  if (references && references.length) {
+    if (normalized.resolution === "1080p") throw new Error("Reference images require 480p or 720p");
+    normalized.reference_image_urls = references;
+  }
   if (prompt) normalized.prompt = prompt;
   const aspectRatio = normalizeAspectRatio(request, !!image);
   if (aspectRatio) normalized.aspect_ratio = aspectRatio;
   if (image) normalized.image = image.value;
-  if (hasOwn(request, "generate_audio")) normalized.generate_audio = booleanValue(request.generate_audio, "generate_audio");
+  if (hasOwn(request, "generate_audio")) {
+    if (model === MULTIPART_15) throw new Error("generate_audio is not supported by " + model);
+    normalized.generate_audio = booleanValue(request.generate_audio, "generate_audio");
+  }
   return normalized;
 }
 
@@ -988,7 +1013,7 @@ function normalizeUrlInputRequest(request, model, uploadedFile) {
     normalized.aspect_ratio = aspectRatio;
   }
   if (image) normalized.input_reference = image.value;
-  const referenceImages = aliasValue(request, ["reference_image_urls", "images", "image_urls"], "reference images", function (value, field) {
+  const referenceImages = aliasValue(request, REFERENCE_IMAGE_FIELDS, "reference images", function (value, field) {
     return publicURLArray(value, field);
   });
   if (referenceImages !== undefined && referenceImages.length > 0) normalized.reference_image_urls = referenceImages;
@@ -1471,6 +1496,9 @@ export function extractUsage(ctx) {
   if (MUSE_MODELS.includes(resolved.upstreamModel)) {
     return ctx.usagePurpose === "billing_ratios" ? null : { duration: normalized.duration };
   }
+  if (resolved.upstreamModel === MULTIPART_15 && ctx.usagePurpose === "billing_ratios") {
+    return { duration: normalized.duration };
+  }
   if (isExtended(resolved.upstreamModel)) {
     const duration = normalized.duration || EXTENDED_CONFIG[resolved.upstreamModel].maxDuration;
     return {
@@ -1530,7 +1558,7 @@ export function extractUsageOnComplete(ctx, _result, body) {
     }
     if (hasValue(data.resolution)) {
       try {
-        facts.resolution = normalizeResolution(data.resolution, resolvedModel);
+        facts.resolution = normalizeResolution(data.resolution, model);
       } catch (_error) {
         // Keep the reserved request resolution when the upstream returns an invalid value.
       }
@@ -1556,7 +1584,7 @@ export function extractUsageOnComplete(ctx, _result, body) {
     }
     if (hasValue(data.resolution)) {
       try {
-        facts.resolution = normalizeResolution(data.resolution, resolvedModel);
+        facts.resolution = normalizeResolution(data.resolution, model);
       } catch (_error) {
         // Keep the request resolution when the upstream returns an invalid value.
       }
@@ -1652,7 +1680,7 @@ function requestFromBody(body) {
   for (const field of Object.keys(body.fields || {})) {
     const values = body.fields[field] || [];
     if (!Array.isArray(values) || values.length === 0) throw new Error(field + " must be provided once");
-    const arrayField = ["reference_image_urls", "images", "image_urls", "reference_video_urls", "reference_audio_urls"].indexOf(field) >= 0;
+    const arrayField = REFERENCE_IMAGE_FIELDS.includes(field) || field === "reference_video_urls" || field === "reference_audio_urls";
     if (!arrayField && values.length !== 1) throw new Error(field + " must be provided once");
     if (arrayField) {
       if (values.length === 1 && /^\s*\[/.test(values[0])) {

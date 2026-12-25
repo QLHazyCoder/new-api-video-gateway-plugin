@@ -1,6 +1,7 @@
 const MULTIPART_CLASSIC = "grok-imagine-video";
 const MULTIPART_15 = "grok-imagine-video-1.5";
 const MULTIPART_MODELS = [MULTIPART_CLASSIC, MULTIPART_15];
+const REFERENCE_IMAGE_FIELDS = ["reference_image_urls", "images", "image_urls"];
 const H3_MODEL = "H3";
 const WAN_MODEL = "wan3.0-official";
 const MUSE_MODELS = ["muse-video-2.0", "muse-video-2.0-60s"];
@@ -266,7 +267,7 @@ export const meta = {
     en: "Video generation through a standard OpenAI-compatible interface",
     zh: "通过标准 OpenAI 兼容接口提供视频生成服务",
   },
-  version: "1.2.2",
+  version: "1.3.2",
   author: { name: "QLHazyCoder" },
   website: "https://coderapi.vip",
   baseUrl: "https://coderapi.vip",
@@ -288,6 +289,7 @@ export const meta = {
       examples: [
         { label: "480p 5s", facts: { duration: 5, resolution: "480p", image_count: 0 } },
         { label: "1080p 10s · image", facts: { duration: 10, resolution: "1080p", image_count: 1 } },
+        { label: "720p 5s · two references", facts: { duration: 5, resolution: "720p", image_count: 2 } },
       ],
     },
     {
@@ -440,7 +442,20 @@ function normalizeResolution(value, model) {
 }
 
 function resolutionFor(request, model) {
-  return hasValue(request.resolution) ? normalizeResolution(request.resolution, model) : supportsMultipartInput(model) ? "480p" : (URL_INPUT_CONFIG[model] && URL_INPUT_CONFIG[model].defaultResolution) || "720p";
+  const rawSize = trimmed(request.size).toLowerCase().replace(/\s/g, "");
+  const pixelSize = supportsMultipartInput(model) && hasOwn(SIZE_TO_ASPECT_RATIO, rawSize) ? /^(\d+)x(\d+)$/.exec(rawSize) : null;
+  const shorterSide = pixelSize ? Math.min(Number(pixelSize[1]), Number(pixelSize[2])) : 0;
+  let sizeResolution = "";
+  if (pixelSize && shorterSide >= 1080) sizeResolution = "1080p";
+  else if (pixelSize && shorterSide >= 720) sizeResolution = "720p";
+  else if (pixelSize) sizeResolution = "480p";
+  const suppliedResolution = hasValue(request.resolution) ? normalizeResolution(request.resolution, model) : "";
+  if (sizeResolution && suppliedResolution && sizeResolution !== suppliedResolution) {
+    throw new Error("size and resolution must describe the same output resolution");
+  }
+  if (suppliedResolution) return suppliedResolution;
+  if (sizeResolution) return normalizeResolution(sizeResolution, model);
+  return supportsMultipartInput(model) ? "480p" : (URL_INPUT_CONFIG[model] && URL_INPUT_CONFIG[model].defaultResolution) || "720p";
 }
 
 function stringValue(value, field) {
@@ -609,6 +624,7 @@ function hasReferenceVideo(request) {
 
 function actionFor(request, model = request.model) {
   if (request.previous_video) return "video_to_video";
+  if (model === MULTIPART_15 && request.reference_image_urls && request.reference_image_urls.length) return "reference_to_video";
   if (MUSE_MODELS.includes(model) && audioCount(request) > 0) return "reference_to_video";
   if (hasReferenceVideo(request)) return "reference_to_video";
   if (imageCount(request) > 0) return "image_to_video";
@@ -617,9 +633,6 @@ function actionFor(request, model = request.model) {
 
 function normalizeMultipartVideoRequest(request, model, uploadedFile) {
   for (const field of [
-    "reference_image_urls",
-    "images",
-    "image_urls",
     "reference_video_urls",
     "reference_audio_urls",
     "first_frame_image_url",
@@ -636,6 +649,11 @@ function normalizeMultipartVideoRequest(request, model, uploadedFile) {
   ]) {
     if (hasOwn(request, field) && hasValue(request[field])) throw new Error(field + " is not supported by " + model);
   }
+  const references = aliasValue(request, REFERENCE_IMAGE_FIELDS, "reference images", function (value, field) {
+    if (model !== MULTIPART_15) throw new Error(field + " is not supported by " + model);
+    if (Array.isArray(value) && value.length > 14) throw new Error(model + " accepts at most 14 reference images");
+    return publicURLArray(value, field);
+  });
   const image = imageFromRequest(request, model, uploadedFile);
   const prompt = hasValue(request.prompt) ? stringValue(request.prompt, "prompt") : "";
   if (!prompt && !image) throw new Error("prompt is required when no image is provided");
@@ -644,11 +662,18 @@ function normalizeMultipartVideoRequest(request, model, uploadedFile) {
     duration: durationFor(request, model),
     resolution: resolutionFor(request, model),
   };
+  if (references && references.length) {
+    if (normalized.resolution === "1080p") throw new Error("Reference images require 480p or 720p");
+    normalized.reference_image_urls = references;
+  }
   if (prompt) normalized.prompt = prompt;
   const aspectRatio = normalizeAspectRatio(request, !!image);
   if (aspectRatio) normalized.aspect_ratio = aspectRatio;
   if (image) normalized.image = image.value;
-  if (hasOwn(request, "generate_audio")) normalized.generate_audio = booleanValue(request.generate_audio, "generate_audio");
+  if (hasOwn(request, "generate_audio")) {
+    if (model === MULTIPART_15) throw new Error("generate_audio is not supported by " + model);
+    normalized.generate_audio = booleanValue(request.generate_audio, "generate_audio");
+  }
   return normalized;
 }
 
@@ -683,7 +708,7 @@ function normalizeUrlInputRequest(request, model, uploadedFile) {
     normalized.aspect_ratio = aspectRatio;
   }
   if (image) normalized.input_reference = image.value;
-  const referenceImages = aliasValue(request, ["reference_image_urls", "images", "image_urls"], "reference images", function (value, field) {
+  const referenceImages = aliasValue(request, REFERENCE_IMAGE_FIELDS, "reference images", function (value, field) {
     return publicURLArray(value, field);
   });
   if (referenceImages !== undefined && referenceImages.length > 0) normalized.reference_image_urls = referenceImages;
@@ -1166,6 +1191,9 @@ export function extractUsage(ctx) {
   if (MUSE_MODELS.includes(resolved.upstreamModel)) {
     return ctx.usagePurpose === "billing_ratios" ? null : { duration: normalized.duration };
   }
+  if (resolved.upstreamModel === MULTIPART_15 && ctx.usagePurpose === "billing_ratios") {
+    return { duration: normalized.duration };
+  }
   if (isExtended(resolved.upstreamModel)) {
     const duration = normalized.duration || EXTENDED_CONFIG[resolved.upstreamModel].maxDuration;
     return {
@@ -1347,7 +1375,7 @@ function requestFromBody(body) {
   for (const field of Object.keys(body.fields || {})) {
     const values = body.fields[field] || [];
     if (!Array.isArray(values) || values.length === 0) throw new Error(field + " must be provided once");
-    const arrayField = ["reference_image_urls", "images", "image_urls", "reference_video_urls", "reference_audio_urls"].indexOf(field) >= 0;
+    const arrayField = REFERENCE_IMAGE_FIELDS.includes(field) || field === "reference_video_urls" || field === "reference_audio_urls";
     if (!arrayField && values.length !== 1) throw new Error(field + " must be provided once");
     if (arrayField) {
       if (values.length === 1 && /^\s*\[/.test(values[0])) {

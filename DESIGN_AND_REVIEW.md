@@ -36,7 +36,7 @@ New API openai_video 主机协议
 | 模型 ID | 分辨率 | 时长和输入限制 |
 | --- | --- | --- |
 | `grok-imagine-video` | 480p、720p | 1–15 秒 |
-| `grok-imagine-video-1.5` | 480p、720p、1080p | 1–15 秒 |
+| `grok-imagine-video-1.5` | 480p、720p、1080p | 1–15 秒；最多 14 张公开参考图，参考图数组限 480p、720p |
 | `seedance-2.0` | 480p、720p、1080p、4K | 4–15 秒 |
 | `seedance-2.5` | 480p、720p、1080p、4K | 4–30 秒 |
 | `seedance-2.5-draft` | 480p | 4–30 秒；最多 30 图/10 视频/10 音频 |
@@ -209,8 +209,14 @@ New API openai_video 主机协议
 - Both profiles use 720p video, up to 20 reference images including first/last frames, 5 reference videos, and 5 reference audio tracks.
 - The completed source preserves the task's frozen request usage when no declared completion profile matches it. Both active Muse profiles settle by validated requested duration.
 
+### Grok Imagine Video 1.5 多图参考
+
+- `reference_image_urls` 经统一接口转发。参考图数组上限为 14 张，使用 480p 或 720p。单张首帧仍可通过 URL 或 multipart 上传。
+- 表达式计量使用 `duration`、`resolution` 和 `image_count`，图片数量包含数组和单张首帧。旧版计费倍率仅使用 `duration`。使用 1.5 时省略 `generate_audio`。
+- New API 插件样例覆盖参考图限制、multipart、表达式计量和旧版计费倍率。公开安装指南使用 `1.3.2` 的完整源码附件。
+
 ## 最终审查结论
 
-本地源码为 `coder-video-gateway@1.2.2`，支持 17 个公开模型。公开安装指南附有本版本源码，可在自己的 New API 上传和激活。
+本地源码为 `coder-video-gateway@1.3.2`，支持 17 个公开模型。兼容 Grok 的历史 `size` 像素尺寸输入，同时解析比例和分辨率，并拒绝与显式规范字段冲突的请求。公开安装指南附有本版本源码，可在自己的 New API 上传和激活。
 
 下游文档与插件元数据描述公开端点、模型 ID、字段和逐模型分辨率能力，且与当前实现保持一致。插件仍按现有模型 ID 和字段执行能力校验；不支持本地上传的模型仅接受公开 HTTPS 媒体地址，不接受资源 ID。New API 插件 lint、fixture、语法、JSON、敏感信息和差异检查结果随本次验证记录更新。

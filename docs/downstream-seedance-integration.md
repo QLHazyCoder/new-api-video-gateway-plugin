@@ -28,7 +28,7 @@ Authorization: Bearer YOUR_API_KEY
 | 模型 ID | 输出分辨率 | 输出时长 | 结构化 content |
 | --- | --- | --- | --- |
 | `grok-imagine-video` | 480p、720p | 1–15 秒 | 不支持 |
-| `grok-imagine-video-1.5` | 480p、720p、1080p | 1–15 秒 | 不支持 |
+| `grok-imagine-video-1.5` | 480p、720p、1080p（参考图数组限 480p、720p） | 1–15 秒 | 不支持 |
 | `seedance-2.0` | 480p、720p、1080p、4K | 4–15 秒 | 不支持 |
 | `seedance-2.5` | 480p、720p、1080p、4K | 4–30 秒 | 不支持 |
 | `seedance-2.5-draft` | 480p | 4–30 秒 | 不支持 |
@@ -49,7 +49,8 @@ Authorization: Bearer YOUR_API_KEY
 
 | 模型范围 | 参考图片 | 参考视频 | 参考音频 | 本地图片上传 |
 | --- | --- | --- | --- | --- |
-| 两个 `grok-imagine-video` 模型 | 单张 | 不支持 | 不支持 | 支持单张 multipart |
+| `grok-imagine-video` | 单张首帧 | 不支持 | 不支持 | 支持单张 multipart |
+| `grok-imagine-video-1.5` | 单张首帧，另可传最多 14 张参考图 | 不支持 | 不支持 | 支持单张首帧 multipart |
 | `seedance-2.0` | 最多 9 张 | 最多 3 条 | 最多 3 条 | 不支持 |
 | `seedance-2.5-draft` | 最多 30 张 | 最多 10 条 | 最多 10 条 | 不支持 |
 | `seedance-2.5-flash` | 最多 10 张 | 最多 5 条 | 最多 5 条 | 不支持 |
@@ -95,6 +96,21 @@ curl https://wcf.coderapi.vip/v1/videos \
 ```
 
 单图使用 `input_reference`；支持多图的模型使用 `reference_image_urls`。不要把同一张图片重复放进多个字段。
+
+### Grok 1.5 多图参考
+
+用 `reference_image_urls` 提交公开图片地址。仅传参考图数组时，须提供提示词。
+
+```json
+{
+  "model": "grok-imagine-video-1.5",
+  "prompt": "让两张参考图中的主体出现在同一画面，镜头缓慢拉远",
+  "duration": 5,
+  "resolution": "480p",
+  "aspect_ratio": "9:16",
+  "reference_image_urls": ["https://media.example.com/first.jpg", "https://media.example.com/second.jpg"]
+}
+```
 
 ### 多图、参考视频与参考音频
 
@@ -193,7 +209,7 @@ Wan 使用统一顶层字段，支持参考图、参考视频和参考音频；�
 | `reference_audio_urls` | string[] | 参考音频 URL 数组；Grok 不支持 |
 | `first_frame_image_url` | string | 首帧图片 URL，只对前述支持模型使用 |
 | `last_frame_image_url` | string | 尾帧图片 URL，按上述首尾帧规则使用 |
-| `generate_audio` | boolean | 可选，是否生成音频；实际可用性取决于模型 |
+| `generate_audio` | boolean | 可选，是否生成音频。使用 `grok-imagine-video-1.5` 时省略此字段 |
 | `prompt_extend` | boolean | 可选，仅 `wan3.0-official` 接受 |
 | `seed` | integer | 可选，非负安全整数；Grok 不支持 |
 | `watermark` | boolean | 可选，`wan3.0-official` 和四个 `doubao-seedance-…` 模型接受 |
@@ -210,7 +226,7 @@ Wan 使用统一顶层字段，支持参考图、参考视频和参考音频；�
 | 四个 `doubao-seedance-…` 模型 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9` |
 | 两个 Muse 2.0 模型 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9` |
 
-兼容别名：`seconds` 对应 `duration`；`ratio`、`aspectRatio` 对应 `aspect_ratio`；`image`、`image_url` 对应 `input_reference`；`images`、`image_urls` 对应 `reference_image_urls`。同一语义的多个别名同时传入时必须相同，否则报错。建议新接入只使用表中的规范名称，尺寸使用 `resolution` 和 `aspect_ratio` 分别指定，不依赖历史 `size` 字段。
+兼容别名：`seconds` 对应 `duration`；`ratio`、`aspectRatio` 对应 `aspect_ratio`；`image`、`image_url` 对应 `input_reference`；`images`、`image_urls` 对应 `reference_image_urls`。Grok 还兼容历史 `size` 像素尺寸输入，例如 `1280x720` 会解析为 `aspect_ratio: "16:9"` 和 `resolution: "720p"`。如果它与显式比例或分辨率冲突，请求会报错。新请求建议直接使用 `resolution` 和 `aspect_ratio`。同一语义的多个别名同时传入时必须一致。
 
 不要发送未列出的任意参数。除 `wan3.0-official` 明确支持 `duration: -1` 和 `ratio: "adaptive"` 外，其他模型不要传这些值；回调、草稿及其他未声明的功能均不属于本文接口范围。一个任务生成一个视频，建议不要传批量数量 `n`。
 

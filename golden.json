@@ -3152,6 +3152,666 @@
         }
       ],
       "expected": {}
+    },
+    {
+      "name": "grok 1.5 forwards both public reference URLs using the unified request format",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "baseUrl": "https://wcf.coderapi.vip",
+          "apiKey": "fixture-key",
+          "model": "grok-imagine-video-1.5",
+          "requestBody": {
+            "model": "grok-imagine-video-1.5",
+            "prompt": "Keep both subjects in view",
+            "duration": 1,
+            "resolution": "480p",
+            "aspect_ratio": "9:16",
+            "reference_image_urls": [
+              "https://media.example.com/first.jpg",
+              "https://media.example.com/second.jpg"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "url": "https://wcf.coderapi.vip/v1/videos",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer fixture-key"
+        },
+        "body": {
+          "model": "grok-imagine-video-1.5",
+          "prompt": "Keep both subjects in view",
+          "duration": 1,
+          "resolution": "480p",
+          "aspect_ratio": "9:16",
+          "reference_image_urls": [
+            "https://media.example.com/first.jpg",
+            "https://media.example.com/second.jpg"
+          ]
+        },
+        "action": "reference_to_video"
+      }
+    },
+    {
+      "name": "grok 1.5 reference arrays count toward input usage without changing seconds",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "requestBody": {
+            "model": "grok-imagine-video-1.5",
+            "prompt": "Keep both subjects in view",
+            "duration": 1,
+            "resolution": "480p",
+            "aspect_ratio": "9:16",
+            "reference_image_urls": [
+              "https://media.example.com/first.jpg",
+              "https://media.example.com/second.jpg"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "duration": 1,
+        "resolution": "480p",
+        "image_count": 2
+      }
+    },
+    {
+      "name": "grok 1.5 legacy billing uses duration without the reference count multiplier",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "requestBody": {
+            "model": "grok-imagine-video-1.5",
+            "prompt": "Keep both subjects in view",
+            "duration": 1,
+            "resolution": "480p",
+            "aspect_ratio": "9:16",
+            "reference_image_urls": [
+              "https://media.example.com/first.jpg",
+              "https://media.example.com/second.jpg"
+            ]
+          },
+          "usagePurpose": "billing_ratios"
+        }
+      ],
+      "expected": {
+        "duration": 1
+      }
+    },
+    {
+      "name": "grok video classic still rejects a reference array",
+      "hook": "protocols",
+      "args": [
+        {
+          "model": "grok-imagine-video",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video",
+              "prompt": "Keep both subjects in view",
+              "duration": 1,
+              "resolution": "480p",
+              "aspect_ratio": "9:16",
+              "reference_image_urls": [
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/second.jpg"
+              ]
+            }
+          }
+        }
+      ],
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "expectedError": "reference_image_urls is not supported"
+    },
+    {
+      "name": "grok 1.5 rejects 1080p with reference URLs",
+      "hook": "protocols",
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video-1.5",
+              "prompt": "Keep both subjects in view",
+              "duration": 1,
+              "resolution": "1080p",
+              "aspect_ratio": "9:16",
+              "reference_image_urls": [
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/second.jpg"
+              ]
+            }
+          }
+        }
+      ],
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "expectedError": "Reference images require 480p or 720p"
+    },
+    {
+      "name": "grok 1.5 enforces the 14-reference maximum",
+      "hook": "protocols",
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video-1.5",
+              "prompt": "Keep both subjects in view",
+              "duration": 1,
+              "resolution": "480p",
+              "aspect_ratio": "9:16",
+              "reference_image_urls": [
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/first.jpg"
+              ]
+            }
+          }
+        }
+      ],
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "expectedError": "at most 14 reference images"
+    },
+    {
+      "name": "grok 1.5 rejects an explicit audio toggle",
+      "hook": "protocols",
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video-1.5",
+              "prompt": "Keep both subjects in view",
+              "duration": 1,
+              "resolution": "480p",
+              "aspect_ratio": "9:16",
+              "reference_image_urls": [
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/second.jpg"
+              ],
+              "generate_audio": false
+            }
+          }
+        }
+      ],
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "expectedError": "generate_audio is not supported"
+    },
+    {
+      "name": "grok 1.5 rejects an empty prompt with references and no first frame",
+      "hook": "protocols",
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video-1.5",
+              "prompt": "",
+              "duration": 1,
+              "resolution": "480p",
+              "aspect_ratio": "9:16",
+              "reference_image_urls": [
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/second.jpg"
+              ]
+            }
+          }
+        }
+      ],
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "expectedError": "prompt is required"
+    },
+    {
+      "name": "grok 1.5 multipart normalizes a local first frame and separate reference URL fields",
+      "hook": "protocols",
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "body": {
+            "kind": "multipart",
+            "fields": {
+              "model": [
+                "grok-imagine-video-1.5"
+              ],
+              "prompt": [
+                "Keep both subjects in view"
+              ],
+              "duration": [
+                "1"
+              ],
+              "resolution": [
+                "480p"
+              ],
+              "aspect_ratio": [
+                "9:16"
+              ],
+              "reference_image_urls": [
+                "https://media.example.com/first.jpg",
+                "https://media.example.com/second.jpg"
+              ]
+            },
+            "files": [
+              {
+                "field": "input_reference",
+                "ref": "request_file:input_reference",
+                "filename": "first.png",
+                "mimeType": "image/png",
+                "size": 50
+              }
+            ]
+          }
+        }
+      ],
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "grok-imagine-video-1.5",
+        "action": "reference_to_video",
+        "requestBody": {
+          "model": "grok-imagine-video-1.5",
+          "prompt": "Keep both subjects in view",
+          "duration": 1,
+          "resolution": "480p",
+          "aspect_ratio": "9:16",
+          "reference_image_urls": [
+            "https://media.example.com/first.jpg",
+            "https://media.example.com/second.jpg"
+          ],
+          "image": {
+            "url": {
+              "__fileRef": "request_file:input_reference",
+              "encoding": "dataUrl"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "grok-imagine-video uses 1280x720 as equivalent 720p and 16:9",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "grok-imagine-video",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video",
+              "prompt": "A boat in a paper sea",
+              "size": "1280x720",
+              "duration": 5
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "grok-imagine-video",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "grok-imagine-video",
+          "prompt": "A boat in a paper sea",
+          "duration": 5,
+          "resolution": "720p",
+          "aspect_ratio": "16:9"
+        }
+      }
+    },
+    {
+      "name": "grok-imagine-video uses 720x1280 as equivalent 720p and 9:16",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "grok-imagine-video",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video",
+              "prompt": "A boat in a paper sea",
+              "size": "720x1280",
+              "duration": 5
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "grok-imagine-video",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "grok-imagine-video",
+          "prompt": "A boat in a paper sea",
+          "duration": 5,
+          "resolution": "720p",
+          "aspect_ratio": "9:16"
+        }
+      }
+    },
+    {
+      "name": "grok-imagine-video rejects pixel size and explicit resolution mismatch",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "grok-imagine-video",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video",
+              "prompt": "A boat in a paper sea",
+              "size": "1280x720",
+              "resolution": "480p",
+              "duration": 5
+            }
+          }
+        }
+      ],
+      "expectedError": "must describe the same output resolution"
+    },
+    {
+      "name": "grok-imagine-video rejects pixel size above model resolution capability",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "grok-imagine-video",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video",
+              "prompt": "A boat in a paper sea",
+              "size": "1920x1080",
+              "duration": 5
+            }
+          }
+        }
+      ],
+      "expectedError": "use 480p, 720p"
+    },
+    {
+      "name": "grok-imagine-video validates explicit matching resolution and ratio aliases",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "grok-imagine-video",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video",
+              "prompt": "A boat in a paper sea",
+              "size": "1280x720",
+              "resolution": "720p",
+              "aspect_ratio": "16:9",
+              "duration": 5
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "grok-imagine-video",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "grok-imagine-video",
+          "prompt": "A boat in a paper sea",
+          "duration": 5,
+          "resolution": "720p",
+          "aspect_ratio": "16:9"
+        }
+      }
+    },
+    {
+      "name": "grok-imagine-video-1.5 uses 1280x720 as equivalent 720p and 16:9",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video-1.5",
+              "prompt": "A boat in a paper sea",
+              "size": "1280x720",
+              "duration": 5
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "grok-imagine-video-1.5",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "grok-imagine-video-1.5",
+          "prompt": "A boat in a paper sea",
+          "duration": 5,
+          "resolution": "720p",
+          "aspect_ratio": "16:9"
+        }
+      }
+    },
+    {
+      "name": "grok-imagine-video-1.5 uses 720x1280 as equivalent 720p and 9:16",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video-1.5",
+              "prompt": "A boat in a paper sea",
+              "size": "720x1280",
+              "duration": 5
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "grok-imagine-video-1.5",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "grok-imagine-video-1.5",
+          "prompt": "A boat in a paper sea",
+          "duration": 5,
+          "resolution": "720p",
+          "aspect_ratio": "9:16"
+        }
+      }
+    },
+    {
+      "name": "grok-imagine-video-1.5 rejects pixel size and explicit resolution mismatch",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video-1.5",
+              "prompt": "A boat in a paper sea",
+              "size": "1280x720",
+              "resolution": "480p",
+              "duration": 5
+            }
+          }
+        }
+      ],
+      "expectedError": "must describe the same output resolution"
+    },
+    {
+      "name": "grok-imagine-video-1.5 maps 1920x1080 to 1080p and 16:9",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video-1.5",
+              "prompt": "A boat in a paper sea",
+              "size": "1920x1080",
+              "duration": 5
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "grok-imagine-video-1.5",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "grok-imagine-video-1.5",
+          "prompt": "A boat in a paper sea",
+          "duration": 5,
+          "resolution": "1080p",
+          "aspect_ratio": "16:9"
+        }
+      }
+    },
+    {
+      "name": "grok-imagine-video-1.5 validates explicit matching resolution and ratio aliases",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video-1.5",
+              "prompt": "A boat in a paper sea",
+              "size": "1280x720",
+              "resolution": "720p",
+              "aspect_ratio": "16:9",
+              "duration": 5
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "grok-imagine-video-1.5",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "grok-imagine-video-1.5",
+          "prompt": "A boat in a paper sea",
+          "duration": 5,
+          "resolution": "720p",
+          "aspect_ratio": "16:9"
+        }
+      }
+    },
+    {
+      "name": "Grok 1.5 pixel-size alias preserves 720p and 9:16 in the OpenAI request",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "grok-imagine-video-1.5",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "grok-imagine-video-1.5",
+              "prompt": "A boat in a paper sea",
+              "size": "720x1280",
+              "duration": 5
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "grok-imagine-video-1.5",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "grok-imagine-video-1.5",
+          "prompt": "A boat in a paper sea",
+          "duration": 5,
+          "resolution": "720p",
+          "aspect_ratio": "9:16"
+        }
+      }
     }
   ]
 }
