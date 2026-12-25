@@ -16,7 +16,7 @@
 
 ## 支持模型
 
-当前显式支持以下 15 个模型：
+当前显式支持以下 17 个模型。
 
 - `grok-imagine-video`
 - `grok-imagine-video-1.5`
@@ -29,6 +29,8 @@
 - `seedance-2.0-offical`
 - `H3`
 - `wan3.0-official`
+- `muse-video-2.0`
+- `muse-video-2.0-60s`
 - `doubao-seedance-2-0-260128`
 - `doubao-seedance-2-0-fast-260128`
 - `doubao-seedance-2-0-mini-260615`
@@ -49,6 +51,8 @@
 | `seedance-2.0-offical` | 480p、720p、1080p | 4–15 秒 |
 | `H3` | 720p | 4–15 秒；最多 9 张图片、3 条音频 |
 | `wan3.0-official` | 480p、720p、1080p | 2–30 秒；支持 `-1` 自动时长，最多 10 张图片、5 条参考视频、5 条参考音频 |
+| `muse-video-2.0` | 720p | 4–30 秒，最多 20 张参考图（含首尾帧）、5 段参考视频、5 段参考音频 |
+| `muse-video-2.0-60s` | 720p | 4–60 秒，素材上限与 30 秒版相同 |
 | `doubao-seedance-2-0-260128` | 480p、720p、1080p、4K | 4–15 秒 |
 | `doubao-seedance-2-0-fast-260128` | 480p、720p | 4–15 秒 |
 | `doubao-seedance-2-0-mini-260615` | 480p、720p | 4–15 秒 |
@@ -58,7 +62,7 @@ New API 渠道支持将模型 ID 映射为客户侧别名；映射规则由服�
 
 ## New API 配置
 
-1. 在根管理员的任务插件页面上传 `plugin.js`，启用 `coder-video-gateway@1.1.2`。
+1. 在根管理员的任务插件页面上传 `plugin.js`，启用 `coder-video-gateway@1.2.2`。
 2. 新建渠道，渠道类型选择 **Task Plugin**，不要选择 OpenAI 类型。
 3. 任务插件选择 `coder-video-gateway`。
 4. Base URL 填写网关地址，例如 `https://coderapi.vip`。
@@ -77,7 +81,9 @@ New API 渠道支持将模型 ID 映射为客户侧别名；映射规则由服�
 
 全部模型共用 `model`、`prompt`、`duration`、`resolution`、`aspect_ratio` 和单图 `input_reference` 等规范字段；别名相同则归一，冲突则拒绝。多图、参考视频和参考音频按逐模型能力校验，不把不支持的参数静默丢弃。
 
-三个 `offical` 模型和四个 `doubao-seedance-...` 模型还接受结构化 JSON `content`，包含 `text`、`image_url`、`video_url`、`audio_url`。使用该格式时文本和媒体全部放进 `content`，不与顶层 `prompt` 或参考媒体字段混用；控制参数仍放顶层。三个 `offical` 模型为 4–15 秒、最多 9 图/3 视频/3 音频、五种固定比例；四个 `doubao-seedance-...` 模型按各自时长、分辨率和比例校验。`wan3.0-official` 使用统一顶层字段，支持 `adaptive`、`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`、`prompt_extend` 和 `watermark`，上游映射模型为 `wan3.0-yuanlian`。`watermark` 仅 Wan 和四个 `doubao-` 模型接受。详细支持范围、默认值和完整示例见下游指南。
+三个 `offical` 模型和四个 `doubao-seedance-...` 模型还接受结构化 JSON `content`，包含 `text`、`image_url`、`video_url`、`audio_url`。使用该格式时文本和媒体全部放进 `content`，不与顶层 `prompt` 或参考媒体字段混用；控制参数仍放顶层。三个 `offical` 模型为 4–15 秒、最多 9 图/3 视频/3 音频、五种固定比例；四个 `doubao-seedance-...` 模型按各自时长、分辨率和比例校验。`wan3.0-official` 使用统一顶层字段，支持 `adaptive`、`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`、`prompt_extend` 和 `watermark`。`watermark` 仅 Wan 和四个 `doubao-` 模型接受。详细支持范围、默认值和完整示例见下游指南。
+
+两个 Muse 2.0 选项使用统一顶层字段和公开素材 URL，另可用 `previous_video` 续写或用 `mute_voice` 静音人物对白。
 
 ## 计量与价格
 
@@ -87,6 +93,7 @@ New API 渠道支持将模型 ID 映射为客户侧别名；映射规则由服�
 - 支持参考视频的模型：另含 `has_video`
 - `H3`：另含 `audio_count`
 - `wan3.0-official`：另含 `input_video_duration`；`-1` 自动时长按 30 秒预留，完成态使用上游实际时长
+- 两个 Muse 2.0 模型按请求时长报告 `duration`
 - 四个 `doubao-seedance-...` 模型：`tokens`、`duration`、`resolution`、`video_input`
 
 四个扩展模型在提交阶段预估 token 数，成功任务查询阶段优先使用任务结果中的 `usage.total_tokens`；没有有效实际用量时保留预估值。价格由 New API 模型定价页面配置，插件不会写入价格。
@@ -100,7 +107,7 @@ new-api plugin lint /opt/qlh-main/new-api相关技能/new-api-video-gateway-plug
 new-api plugin test /opt/qlh-main/new-api相关技能/new-api-video-gateway-plugin/plugin.js --fixture /opt/qlh-main/new-api相关技能/new-api-video-gateway-plugin/golden.json
 ```
 
-测试夹具覆盖 15 个模型、分辨率与时长限制、Wan 自动时长和参考视频计量、token 计量和结构化 `content` 请求、JSON/multipart 解码、图片/音频输入、标准 `/v1/videos` 提交/查询/内容请求、状态映射、渲染和计量事实。
+测试夹具覆盖模型分辨率与时长、Wan 自动时长和参考视频计量、Token 计量、结构化 `content`、JSON/multipart 解码、素材输入、标准 `/v1/videos` 的任务生命周期及计量事实。
 
 ## 客户调用示例
 

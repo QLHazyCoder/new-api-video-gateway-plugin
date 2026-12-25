@@ -3,6 +3,7 @@ const MULTIPART_15 = "grok-imagine-video-1.5";
 const MULTIPART_MODELS = [MULTIPART_CLASSIC, MULTIPART_15];
 const H3_MODEL = "H3";
 const WAN_MODEL = "wan3.0-official";
+const MUSE_MODELS = ["muse-video-2.0", "muse-video-2.0-60s"];
 const WAN_RATIOS = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
 const EXTENDED_CONFIG = {
   "doubao-seedance-2-0-260128": { maxDuration: 15, resolutions: ["480p", "720p", "1080p", "4k"] },
@@ -43,9 +44,14 @@ const URL_INPUT_CONFIG = {
   "seedance-2.0-offical": { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["480p", "720p", "1080p"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
   H3: { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["720p"], maxImages: 9, maxVideos: 0, maxAudios: 3 },
   "wan3.0-official": { minDuration: 2, maxDuration: 30, defaultDuration: 5, resolutions: ["480p", "720p", "1080p"], maxImages: 10, maxVideos: 5, maxAudios: 5, allowAutoDuration: true },
+  "muse-video-2.0": { minDuration: 4, maxDuration: 30, defaultDuration: 4, resolutions: ["720p"], maxImages: 20, maxVideos: 5, maxAudios: 5 },
+  "muse-video-2.0-60s": { minDuration: 4, maxDuration: 60, defaultDuration: 4, resolutions: ["720p"], maxImages: 20, maxVideos: 5, maxAudios: 5 },
 };
 const URL_INPUT_MODELS = Object.keys(URL_INPUT_CONFIG);
-const URL_INPUT_480_ONLY_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== H3_MODEL && URL_INPUT_CONFIG[model].resolutions.length === 1; });
+const URL_INPUT_480_ONLY_MODELS = URL_INPUT_MODELS.filter(function (model) {
+  const available = URL_INPUT_CONFIG[model].resolutions;
+  return available.length === 1 && available[0] === "480p";
+});
 const URL_INPUT_720_ONLY_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== H3_MODEL && URL_INPUT_CONFIG[model].resolutions.length === 2; });
 const URL_INPUT_1080_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== WAN_MODEL && URL_INPUT_CONFIG[model].resolutions.indexOf("1080p") >= 0; });
 const URL_INPUT_RESOLUTIONS = URL_INPUT_CONFIG["seedance-2.5"].resolutions;
@@ -103,6 +109,7 @@ const SUPPORTED_FIELDS = {
   prompt_extend: true,
   watermark: true,
 };
+const MUSE_OPTIONS = ["previous_video", "mute_voice"];
 
 const EXTENDED_SUPPORTED_FIELDS = {
   model: true,
@@ -259,7 +266,7 @@ export const meta = {
     en: "Video generation through a standard OpenAI-compatible interface",
     zh: "通过标准 OpenAI 兼容接口提供视频生成服务",
   },
-  version: "1.1.2",
+  version: "1.2.2",
   author: { name: "QLHazyCoder" },
   website: "https://coderapi.vip",
   baseUrl: "https://coderapi.vip",
@@ -323,6 +330,7 @@ export const meta = {
         { label: "1080p 10s · reference video", facts: { duration: 10, resolution: "1080p", image_count: 0, input_video_duration: 8 } },
       ],
     },
+    { models: MUSE_MODELS, schema: { duration: DURATION_FIELD } },
     ...EXTENDED_USAGE_PROFILES,
   ],
 };
@@ -348,9 +356,11 @@ function hasValue(value) {
   return value !== undefined && value !== null && (typeof value !== "string" || trimmed(value) !== "");
 }
 
-function assertSupportedFields(request) {
+function assertSupportedFields(request, model) {
   for (const field of Object.keys(request)) {
-    if (!hasOwn(SUPPORTED_FIELDS, field)) throw new Error("unsupported field: " + field);
+    if (!hasOwn(SUPPORTED_FIELDS, field) && !(MUSE_MODELS.includes(model) && MUSE_OPTIONS.includes(field))) {
+      throw new Error("unsupported field: " + field);
+    }
   }
 }
 
@@ -597,7 +607,9 @@ function hasReferenceVideo(request) {
   return Array.isArray(request.reference_video_urls) && request.reference_video_urls.length > 0;
 }
 
-function actionFor(request) {
+function actionFor(request, model = request.model) {
+  if (request.previous_video) return "video_to_video";
+  if (MUSE_MODELS.includes(model) && audioCount(request) > 0) return "reference_to_video";
   if (hasReferenceVideo(request)) return "reference_to_video";
   if (imageCount(request) > 0) return "image_to_video";
   return "text_to_video";
@@ -641,6 +653,12 @@ function normalizeMultipartVideoRequest(request, model, uploadedFile) {
 }
 
 function normalizeUrlInputRequest(request, model, uploadedFile) {
+  const muse = MUSE_MODELS.includes(model);
+  if (muse) {
+    for (const field of ["return_last_frame", "bypass_face_check", "auto_face_mask", "grid_strength", "strength"]) {
+      if (hasOwn(request, field)) throw new Error(field + " is not supported by " + model);
+    }
+  }
   if (model === H3_MODEL) {
     for (const field of ["reference_video_urls", "first_frame_image_url", "last_frame_image_url", "size"]) {
       if (hasOwn(request, field) && hasValue(request[field])) throw new Error(field + " is not supported by H3");
@@ -653,11 +671,12 @@ function normalizeUrlInputRequest(request, model, uploadedFile) {
     duration: durationFor(request, model),
     resolution: resolutionFor(request, model),
   };
-  const aspectRatio = aliasValue(request, ["aspect_ratio", "aspectRatio", "ratio"], "aspect ratio", function (value, field) {
+  const ratioFields = muse ? ["aspect_ratio", "aspectRatio", "ratio", "size"] : ["aspect_ratio", "aspectRatio", "ratio"];
+  const aspectRatio = aliasValue(request, ratioFields, "aspect ratio", function (value, field) {
     return stringValue(value, field);
   });
   if (aspectRatio !== undefined) {
-    const allowedRatios = model === WAN_MODEL ? WAN_RATIOS : URL_ASPECT_RATIOS;
+    const allowedRatios = muse ? EXTENDED_ASPECT_RATIOS : model === WAN_MODEL ? WAN_RATIOS : URL_ASPECT_RATIOS;
     if (allowedRatios.indexOf(aspectRatio) < 0) {
       throw new Error("aspect_ratio must be one of " + allowedRatios.join(", ") + " for " + model);
     }
@@ -672,11 +691,17 @@ function normalizeUrlInputRequest(request, model, uploadedFile) {
     if (hasOwn(request, field) && hasValue(request[field])) normalized[field] = publicURLArray(request[field], field);
   }
   for (const field of ["size", "negative_prompt", "first_frame_image_url", "last_frame_image_url"]) {
+    if (muse && field === "size") continue;
     const value = optionalString(request, field);
     if (value !== undefined) normalized[field] = field.endsWith("_url") ? publicURL(value, field) : value;
   }
   for (const field of ["generate_audio", "return_last_frame", "bypass_face_check", "auto_face_mask"]) {
     if (hasOwn(request, field)) normalized[field] = booleanValue(request[field], field);
+  }
+  if (muse) {
+    if (normalized.generate_audio === false) throw new Error(model + " always generates audio");
+    if (hasOwn(request, "previous_video")) normalized.previous_video = publicURL(request.previous_video, "previous_video");
+    if (hasOwn(request, "mute_voice")) normalized.mute_voice = booleanValue(request.mute_voice, "mute_voice");
   }
   if (hasOwn(request, "prompt_extend")) {
     if (model !== WAN_MODEL) throw new Error("prompt_extend is supported only by " + WAN_MODEL);
@@ -690,7 +715,7 @@ function normalizeUrlInputRequest(request, model, uploadedFile) {
   if (hasOwn(request, "output_format")) {
     if (stringValue(request.output_format, "output_format").toLowerCase() !== "mp4") throw new Error("output_format must be mp4");
   }
-  if (hasOwn(request, "n")) normalized.n = integerValue(request.n, "n", 1, model === H3_MODEL ? 1 : 16);
+  if (hasOwn(request, "n")) normalized.n = integerValue(request.n, "n", 1, model === H3_MODEL || muse ? 1 : 16);
   if (hasOwn(request, "grid_strength")) {
     if (typeof request.grid_strength !== "number" && typeof request.grid_strength !== "string") {
       throw new Error("grid_strength must be between 0 and 1");
@@ -704,6 +729,9 @@ function normalizeUrlInputRequest(request, model, uploadedFile) {
   if (imageCount(normalized) > config.maxImages) throw new Error(model + " accepts at most " + config.maxImages + " input images");
   if ((normalized.reference_video_urls || []).length > config.maxVideos) throw new Error(model + " accepts at most " + config.maxVideos + " reference videos");
   if (audioCount(normalized) > config.maxAudios) throw new Error(model + " accepts at most " + config.maxAudios + " reference audio URLs");
+  if (muse && normalized.last_frame_image_url && !normalized.first_frame_image_url) {
+    throw new Error("last_frame_image_url requires first_frame_image_url");
+  }
   if (URL_CONTENT_MODELS.indexOf(model) >= 0) {
     const hasFrames = !!(normalized.first_frame_image_url || normalized.last_frame_image_url);
     if (normalized.last_frame_image_url && !normalized.first_frame_image_url) throw new Error("last_frame_image_url requires first_frame_image_url");
@@ -975,7 +1003,7 @@ function normalizeVideoRequest(request, model, uploadedFile) {
     if (!isExtended(model)) throw new Error("structured content format is only supported for configured models");
     return normalizeExtendedNativeRequest(input, model, uploadedFile);
   }
-  assertSupportedFields(input);
+  assertSupportedFields(input, model);
   if (supportsMultipartInput(model)) return normalizeMultipartVideoRequest(input, model, uploadedFile);
   if (isExtended(model)) return normalizeExtendedRequest(input, model, uploadedFile);
   return normalizeUrlInputRequest(input, model, uploadedFile);
@@ -1135,6 +1163,9 @@ function firstNumericUsage(data, fields) {
 export function extractUsage(ctx) {
   const resolved = normalizedRequestForContext(ctx);
   const normalized = resolved.request;
+  if (MUSE_MODELS.includes(resolved.upstreamModel)) {
+    return ctx.usagePurpose === "billing_ratios" ? null : { duration: normalized.duration };
+  }
   if (isExtended(resolved.upstreamModel)) {
     const duration = normalized.duration || EXTENDED_CONFIG[resolved.upstreamModel].maxDuration;
     return {
@@ -1167,6 +1198,7 @@ export function extractUsageOnComplete(ctx, _result, body) {
     trimmed(data && data.model),
   ];
   const model = modelCandidates.find(function (candidate) { return VIDEO_MODELS.indexOf(candidate) >= 0; }) || MULTIPART_15;
+  if (MUSE_MODELS.includes(model)) return {};
   const facts = {};
   const status = trimmed(data && data.status).toLowerCase();
   if (isExtended(model) && ["succeeded", "success", "completed", "complete", "done"].indexOf(status) >= 0) {
@@ -1351,7 +1383,7 @@ export const protocols = {
       return {
         kind: "submit",
         model: clientModel,
-        action: actionFor(normalized),
+        action: actionFor(normalized, upstreamModel),
         requestBody: normalized,
       };
     },

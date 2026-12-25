@@ -2785,6 +2785,373 @@
         }
       ],
       "expectedError": "use 480p, 720p"
+    },
+    {
+      "name": "Muse 60s unified request supports wide video with frames and reference video",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "muse-video-2.0-60s",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "muse-video-2.0-60s",
+              "duration": 60,
+              "prompt": "Animate the scene",
+              "size": "21:9",
+              "first_frame_image_url": "https://media.example.com/start.jpg",
+              "last_frame_image_url": "https://media.example.com/end.jpg",
+              "reference_video_urls": [
+                "https://media.example.com/move.mp4"
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "muse-video-2.0-60s",
+        "action": "reference_to_video",
+        "requestBody": {
+          "model": "muse-video-2.0-60s",
+          "duration": 60,
+          "prompt": "Animate the scene",
+          "resolution": "720p",
+          "aspect_ratio": "21:9",
+          "first_frame_image_url": "https://media.example.com/start.jpg",
+          "last_frame_image_url": "https://media.example.com/end.jpg",
+          "reference_video_urls": [
+            "https://media.example.com/move.mp4"
+          ]
+        }
+      }
+    },
+    {
+      "name": "The original Muse model rejects 31 seconds",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "muse-video-2.0",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "muse-video-2.0",
+              "duration": 31,
+              "prompt": "Animate the scene"
+            }
+          }
+        }
+      ],
+      "expectedError": "between 4 and 30"
+    },
+    {
+      "name": "Muse 60s rejects 61 seconds",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "muse-video-2.0-60s",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "muse-video-2.0-60s",
+              "duration": 61,
+              "prompt": "Animate the scene"
+            }
+          }
+        }
+      ],
+      "expectedError": "between 4 and 60"
+    },
+    {
+      "name": "Muse forwards the public model and full duration",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "model": "muse-video-2.0-60s",
+          "baseUrl": "https://coderapi.vip",
+          "apiKey": "fixture-key",
+          "requestBody": {
+            "model": "muse-video-2.0-60s",
+            "duration": 60,
+            "prompt": "Animate the scene",
+            "resolution": "720p",
+            "aspect_ratio": "21:9",
+            "first_frame_image_url": "https://media.example.com/start.jpg",
+            "last_frame_image_url": "https://media.example.com/end.jpg",
+            "reference_video_urls": [
+              "https://media.example.com/move.mp4"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://coderapi.vip/v1/videos",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer fixture-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "model": "muse-video-2.0-60s",
+          "duration": 60,
+          "prompt": "Animate the scene",
+          "resolution": "720p",
+          "aspect_ratio": "21:9",
+          "first_frame_image_url": "https://media.example.com/start.jpg",
+          "last_frame_image_url": "https://media.example.com/end.jpg",
+          "reference_video_urls": [
+            "https://media.example.com/move.mp4"
+          ]
+        },
+        "action": "reference_to_video"
+      }
+    },
+    {
+      "name": "Muse reports seconds without a reference-media surcharge",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "model": "muse-video-2.0-60s",
+          "requestBody": {
+            "model": "muse-video-2.0-60s",
+            "duration": 60,
+            "prompt": "Animate the scene",
+            "resolution": "720p",
+            "aspect_ratio": "21:9",
+            "first_frame_image_url": "https://media.example.com/start.jpg",
+            "last_frame_image_url": "https://media.example.com/end.jpg",
+            "reference_video_urls": [
+              "https://media.example.com/move.mp4"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "duration": 60
+      }
+    },
+    {
+      "name": "Muse continuation keeps the source URL and explicit false mute flag",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "muse-video-2.0-60s",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "muse-video-2.0-60s",
+              "prompt": "Continue the scene",
+              "duration": 31,
+              "resolution": "720p",
+              "previous_video": "https://media.example.com/preceding.mp4",
+              "mute_voice": false
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "muse-video-2.0-60s",
+        "action": "video_to_video",
+        "requestBody": {
+          "model": "muse-video-2.0-60s",
+          "prompt": "Continue the scene",
+          "duration": 31,
+          "resolution": "720p",
+          "previous_video": "https://media.example.com/preceding.mp4",
+          "mute_voice": false
+        }
+      }
+    },
+    {
+      "name": "Muse audio-only reference is classified as reference to video",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "muse-video-2.0-60s",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "muse-video-2.0-60s",
+              "prompt": "Continue the scene",
+              "duration": 31,
+              "resolution": "720p",
+              "reference_audio_urls": [
+                "https://media.example.com/dialogue.mp3"
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "muse-video-2.0-60s",
+        "action": "reference_to_video",
+        "requestBody": {
+          "model": "muse-video-2.0-60s",
+          "prompt": "Continue the scene",
+          "duration": 31,
+          "resolution": "720p",
+          "reference_audio_urls": [
+            "https://media.example.com/dialogue.mp3"
+          ]
+        }
+      }
+    },
+    {
+      "name": "The original Muse model accepts default duration",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "muse-video-2.0",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "muse-video-2.0",
+              "prompt": "A paper boat floats"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "muse-video-2.0",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "muse-video-2.0",
+          "prompt": "A paper boat floats",
+          "duration": 4,
+          "resolution": "720p"
+        }
+      }
+    },
+    {
+      "name": "The original Muse model accepts 4 duration",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "muse-video-2.0",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "muse-video-2.0",
+              "prompt": "A paper boat floats",
+              "duration": 4
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "muse-video-2.0",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "muse-video-2.0",
+          "prompt": "A paper boat floats",
+          "duration": 4,
+          "resolution": "720p"
+        }
+      }
+    },
+    {
+      "name": "The original Muse model accepts 30 duration",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "muse-video-2.0",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "muse-video-2.0",
+              "prompt": "A paper boat floats",
+              "duration": 30
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "model": "muse-video-2.0",
+        "action": "text_to_video",
+        "requestBody": {
+          "model": "muse-video-2.0",
+          "prompt": "A paper boat floats",
+          "duration": 30,
+          "resolution": "720p"
+        }
+      }
+    },
+    {
+      "name": "Unknown retired video model aliases are rejected",
+      "hook": "protocols",
+      "path": [
+        "openai_video",
+        "decodeRequest"
+      ],
+      "args": [
+        {
+          "model": "retired-video-model",
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "retired-video-model",
+              "prompt": "A paper boat floats",
+              "duration": 4
+            }
+          }
+        }
+      ],
+      "expectedError": "unsupported video model"
+    },
+    {
+      "name": "Muse completion relies on the frozen request duration",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "model": "muse-video-2.0"
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "status": "completed",
+          "duration": 5,
+          "resolution": "720p"
+        }
+      ],
+      "expected": {}
     }
   ]
 }

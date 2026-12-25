@@ -46,6 +46,8 @@ New API openai_video 主机协议
 | `seedance-2.0-offical` | 480p、720p、1080p | 4–15 秒 |
 | `H3` | 720p | 4–15 秒；最多 9 张图片、3 条音频 |
 | `wan3.0-official` | 480p、720p、1080p | 2–30 秒；`-1` 自动时长；最多 10 图/5 视频/5 音频 |
+| `muse-video-2.0` | 720p | 4–30 秒，最多 20 张参考图（含首尾帧）、5 段参考视频、5 段参考音频 |
+| `muse-video-2.0-60s` | 720p | 4–60 秒，素材上限与 30 秒版相同 |
 | `doubao-seedance-2-0-260128` | 480p、720p、1080p、4K | 4–15 秒 |
 | `doubao-seedance-2-0-fast-260128` | 480p、720p | 4–15 秒 |
 | `doubao-seedance-2-0-mini-260615` | 480p、720p | 4–15 秒 |
@@ -69,6 +71,7 @@ New API openai_video 主机协议
 - 支持参考视频的模型额外报告 `has_video`；`H3` 额外报告 `audio_count`。
 - `wan3.0-official` 额外报告 `input_video_duration`，公开模型映射到上游 `wan3.0-yuanlian`；自动时长按最大 30 秒预留，完成态读取有效实际用量。
 - 四个扩展模型报告 `tokens`、`duration`、`resolution` 和 `video_input`；预估 token 数随分辨率像素数缩放，成功任务结果中的有效 token 用量优先于提交阶段估算值。
+- 两个 Muse 2.0 模型只报告 `duration`，单位为秒。
 - 数值字段拒绝布尔值、数组和非整数文本；`seed`、`n`、`strength`、`grid_strength` 进行范围校验。
 - 无效或越界的任务事实不会覆盖已冻结的请求计量事实。
 
@@ -199,8 +202,15 @@ New API openai_video 主机协议
 - 站内任务插件 `zhiqi-video@1.1.2` 已通过 lint 和 `61/61` 上游 fixture；下游网关 `coder-video-gateway@1.1.1` 已通过 lint 和 `78/78` fixture，文档内嵌源码与仓库字节一致。
 - 四个模型的人民币售价按上游 CNY 成本的 80%（约 20% 毛利率）计算，并区分分辨率与参考视频；宿主表达式验证分别通过 8、2、4、8 个用量向量。
 
+### Muse 2.0 模型契约更新（2026-12-25）
+
+- Canonical model IDs are muse-video-2.0 (4–30 seconds, 4-second default) and muse-video-2.0-60s (4–60 seconds, 4-second default).
+- The 60-second profile sends one request. Durations above 30 seconds are split and stitched by the model service.
+- Both profiles use 720p video, up to 20 reference images including first/last frames, 5 reference videos, and 5 reference audio tracks.
+- The completed source preserves the task's frozen request usage when no declared completion profile matches it. Both active Muse profiles settle by validated requested duration.
+
 ## 最终审查结论
 
-统一协议历史版本为 `coder-video-gateway@1.0.5`；当前本地源码版本为 `coder-video-gateway@1.1.2`，支持 15 个模型，并增加 Wan 3.0 的公开别名、自动时长、参考视频计量和 Seedance 2.5 的 4K。请求别名、模型能力和计量事实保持一致。对外指南覆盖模型表、媒体输入、格式互斥、异步轮询和下载，不含服务内部适配信息。客户自己的 New API 实例需要导入并激活当前版本，仓库发布不会替客户执行安装。
+本地源码为 `coder-video-gateway@1.2.2`，支持 17 个公开模型。公开安装指南附有本版本源码，可在自己的 New API 上传和激活。
 
 下游文档与插件元数据描述公开端点、模型 ID、字段和逐模型分辨率能力，且与当前实现保持一致。插件仍按现有模型 ID 和字段执行能力校验；不支持本地上传的模型仅接受公开 HTTPS 媒体地址，不接受资源 ID。New API 插件 lint、fixture、语法、JSON、敏感信息和差异检查结果随本次验证记录更新。

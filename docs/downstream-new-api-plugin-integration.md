@@ -2,14 +2,14 @@
 
 本文面向已经部署 New API、希望把本服务的视频模型接入自己站点的管理员。按照本文即可下载插件、完成安装和渠道配置，再向自己的用户提供视频接口；不需要克隆代码仓库或自行开发插件。
 
-本文对应插件 **Coder Video Gateway 1.1.2**，插件标识为 `coder-video-gateway`。文末第 11 节附有可直接复制安装的完整插件源码；后续更新插件的步骤见第 9 节。
+本文对应插件 **Coder Video Gateway 1.2.2**，插件标识为 `coder-video-gateway`。文末第 11 节附有可直接复制安装的完整插件源码；后续更新插件的步骤见第 9 节。
 
 ## 1. 接入前需要准备什么
 
 - 一个支持 **Task Plugin API v1（任务插件）** 的 New API 实例，并支持模型级任务用量配置、标准视频协议和视频内容下载。不同 New API 版本、分支的功能可能不同，不能仅凭项目名称判断兼容性。
 - 自己 New API 的超级管理员账号，用于安装和激活插件。
 - 在本服务取得的视频 API Key，并确认它所属的服务分组、可用模型和余额。
-- New API 服务器可以访问 `https://wcf.coderapi.vip`。通过 URL 导入插件时，操作浏览器还需要能访问本文给出的原始文件地址。
+- New API 服务器可以访问 `https://wcf.coderapi.vip`。
 
 登录自己的 New API 后，找到 **任务插件 / Task Plugins** 页面；通常也可以在自己的站点根地址后追加 `/task-plugins` 访问。如果页面不存在、没有插件管理能力，或上传时明确提示不支持插件声明，需要先使用具备这些功能的兼容版本。本文不约定一个未经核验的最低版本号。
 
@@ -31,35 +31,16 @@
 
 ## 2. 下载与安装插件
 
-### 方式一：直接复制本文末尾的源码
+### 安装本文末尾的源码
 
 1. 找到本文末尾 **第 11 节“附件：完整插件源码”**，复制整个 JavaScript 代码块的内容。只复制源码，不包含代码块前后的说明或 Markdown 围栏标记。
 2. 用超级管理员账号打开自己 New API 的 **任务插件** 页面，确认 **启用任务插件** 总开关已开启。
 3. 在 **已安装** 标签页点击 **上传插件**，将复制的内容粘贴到 **源码编辑框**；不要粘贴到“从 URL 导入”输入框。
-4. 核对预览中的名称、标识和版本为 `Coder Video Gateway`、`coder-video-gateway`、`1.1.2`，点击 **上传**。
+4. 核对预览中的名称、标识和版本为 `Coder Video Gateway`、`coder-video-gateway`、`1.2.2`，点击 **上传**。
 5. 如果提示需要激活，点击 **立即激活**；回到列表，确认插件已启用、当前版本正确，运行状态为 **已注册 / Registered**。
 6. 安装完成后，继续按第 3 节创建渠道并配置渠道密钥。不要把自己的密钥写进插件源码。
 
-也可以将复制的源码保存成 UTF-8 编码的 `plugin.js` 文件，再使用上传窗口的 **选择文件** 导入。下面两种方式供需要 URL 导入或文件下载的用户使用。
-
-### 方式二：直接从 URL 导入
-
-本文的固定版本源码地址为：
-
-```text
-https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/f376989/plugin.js
-```
-
-也可以从 [main 分支下载最新 plugin.js](https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/main/plugin.js)。要安装本文说明的 1.1.2 版本，使用上面的固定地址。
-
-1. 用超级管理员账号打开自己的 New API **任务插件** 页面。
-2. 在 **已安装** 标签页点击 **上传插件**。
-3. 将固定版本地址填入 **从 URL 导入**，点击 **拉取**。
-4. 核对预览中的名称、插件标识和版本为 `Coder Video Gateway`、`coder-video-gateway`、`1.1.2`。
-5. 点击 **上传**，如提示需要激活，再点击 **立即激活**。
-6. 回到列表，确认活动版本为 `1.1.2` 且状态为 **已注册 / Registered**。
-
-拉取源码会填入上传窗口，不会自动安装或启用插件。
+也可将源码保存为 UTF-8 编码的 `plugin.js`，在上传窗口选择该文件。
 
 ## 3. 创建视频渠道
 
@@ -109,7 +90,7 @@ curl --fail-with-body https://wcf.coderapi.vip/v1/models \
 
 通常从响应的 `data[].id` 读取模型 ID。模型列表可用于核对授权范围，但不保证某个模型当前一定可生成，也不包含完整参数说明。
 
-插件 `1.1.2` 支持以下模型。模型 ID 区分大小写，`offical` 是固定拼写，不要自行改成 `official`。
+插件 `1.2.2` 支持以下模型。模型 ID 区分大小写，`offical` 是固定拼写，不要自行改成 `official`。
 
 | 模型 ID | 插件支持的输出分辨率 | 输出时长 |
 | --- | --- | --- |
@@ -124,6 +105,8 @@ curl --fail-with-body https://wcf.coderapi.vip/v1/models \
 | `seedance-2.0-offical` | `480p`、`720p`、`1080p` | 4–15 秒 |
 | `H3` | `720p` | 4–15 秒 |
 | `wan3.0-official` | `480p`、`720p`、`1080p` | 2–30 秒；`-1` 自动时长 |
+| `muse-video-2.0` | `720p` | 4–30 秒 |
+| `muse-video-2.0-60s` | `720p` | 4–60 秒 |
 | `doubao-seedance-2-0-260128` | `480p`、`720p`、`1080p`、`4k` | 4–15 秒 |
 | `doubao-seedance-2-0-fast-260128` | `480p`、`720p` | 4–15 秒 |
 | `doubao-seedance-2-0-mini-260615` | `480p`、`720p` | 4–15 秒 |
@@ -144,7 +127,8 @@ curl --fail-with-body https://wcf.coderapi.vip/v1/models \
 | 两个 Grok 模型 | `duration`、`resolution`、`image_count` | 视频时长按秒；可按输出分辨率区分单价 |
 | 七个 `seedance-…` 模型 | 上述字段，另有 `has_video` | `has_video` 为字符串 `"true"` 或 `"false"`，可区分是否提供参考视频 |
 | `H3` | `duration`、`resolution`、`image_count`、`audio_count` | 可按视频秒数配置，并按业务需要处理输入素材费用 |
-| `wan3.0-official` | `duration`、`resolution`、`image_count`、`input_video_duration` | 按秒计费；`-1` 预留 30 秒，完成态用上游实际参考视频时长覆盖 |
+| `wan3.0-official` | `duration`、`resolution`、`image_count`、`input_video_duration` | 按秒计费；`-1` 预留 30 秒，任务结果提供实际参考视频时长时据此结算 |
+| 两个 Muse 2.0 模型 | `duration` | 按请求视频时长计量，单位为秒 |
 | 四个 `doubao-seedance-…` 模型 | `tokens`、`duration`、`resolution`、`video_input` | 使用任务 Token 用量时，注意每百万 Token 单价与 Token 数量的单位；`video_input` 为 `"none"` 或 `"video"` |
 
 按秒销售的模型不能只填一个按次固定价格，Token 计费模型也不能直接套用其他视频模型的每秒单价。请按你希望的销售规则、金额单位和本地分组倍率设置，并检查预估与成功后的实际结算。
@@ -260,6 +244,7 @@ curl --fail-with-body "$LOCAL_BASE_URL/v1/videos/$VIDEO_ID/content" \
 - 其他当前支持的模型使用公开可访问的素材 URL；本地图片应先上传到媒体存储取得 URL，再提交图生视频请求。素材地址在任务处理期间需要保持可读取。
 - `H3` 支持图片和音频参考，不接受参考视频。
 - `wan3.0-official` 支持 480p/720p/1080p、2–30 秒、`adaptive`/`21:9`/`16:9`/`4:3`/`1:1`/`3:4`/`9:16`，最多 10 张图片、5 条参考视频、5 条参考音频；可选 `prompt_extend` 和 `watermark`。
+- 两个 Muse 2.0 模型使用统一顶层字段，接受公开素材 URL，最多 20 张参考图（含首尾帧）、5 段参考视频和 5 段参考音频。可用 `previous_video` 续写，或用 `mute_voice` 静音对白。
 - 多图、参考视频、参考音频、首尾帧以及 Seedance 结构化 `content`，需遵守对应模型的参数和组合限制。
 - 使用 `content` 时，把提示词与媒体都放入 `content`；不要再传顶层 `prompt` 或参考媒体字段，即使 `prompt` 是空字符串或 `null` 也不要混用。
 
@@ -280,7 +265,7 @@ curl --fail-with-body "$LOCAL_BASE_URL/v1/videos/$VIDEO_ID/content" \
 
 ## 9. 插件更新与回退
 
-[main 分支的最新插件源码](https://raw.githubusercontent.com/QLHazyCoder/new-api-video-gateway-plugin/main/plugin.js)会随仓库发布更新。第 2 节保留 1.1.2 的固定地址。上传后插件不会自动跟随源码变更，需要在你的 New API 中导入并激活新版本。
+更新到 1.2.2 时，使用第 11 节的完整源码，在你的 New API 中上传并激活该版本。
 
 更新前记录当前活动版本并备份相关渠道和价格配置。上传新版本后核对插件标识、活动版本、启用状态和运行状态，再复核渠道模型列表。
 
@@ -291,7 +276,7 @@ curl --fail-with-body "$LOCAL_BASE_URL/v1/videos/$VIDEO_ID/content" \
 | 现象 | 检查与处理 |
 | --- | --- |
 | 找不到任务插件页面 | 确认使用超级管理员账号，并检查 New API 版本是否具备 Task Plugin v1 及视频能力 |
-| 从 URL 导入失败 | 使用第 2 节固定地址，或复制第 11 节源码保存为 `.js` 文件上传 |
+| 安装 1.2.2 | 复制第 11 节的完整源码，或保存为 `.js` 文件上传 |
 | 上传成功但渠道列表里没有插件 | 确认任务插件总开关、单插件启用、活动版本和“已注册”状态；新增渠道的管理员还需具备插件绑定权限 |
 | 提示编译失败或声明不支持 | 阅读插件运行错误；核对宿主功能与插件版本，不要把 HTML 文件当插件上传 |
 | 提示插件或路由冲突 | 按报错中列出的冲突对象检查已有配置，不强制覆盖或停用其他仍在使用的插件 |
@@ -309,16 +294,13 @@ curl --fail-with-body "$LOCAL_BASE_URL/v1/videos/$VIDEO_ID/content" \
 
 交付给最终用户前，请完成：插件激活并注册、渠道启用且分组匹配、模型授权和定价核对、一次任务创建、查询到完成、下载到可播放的视频。仅安装成功或看到模型列表，不代表生成链路已经验收。
 
-## 11. 附件：完整插件源码（1.1.2）
+## 11. 附件：完整插件源码（1.2.2）
 
-以下代码块是 `plugin.js` 的完整内容，可直接复制到 New API **上传插件 → 源码编辑框**，或保存为 UTF-8 编码的 `plugin.js` 后选择文件上传。上传后仍需激活、启用插件并按前文配置渠道。
+复制下面的 JavaScript 源码到 New API 的上传插件窗口，或保存为 UTF-8 编码的 `plugin.js` 后上传。
 
-- 插件名称：`Coder Video Gateway`
-- 插件标识：`coder-video-gateway`
-- 版本：`1.1.2`
-- 源码 SHA-256：`d429f96da9a383c1ff8109dcb245590a306bc84e60e54fb03d105333f1c23cdf`
-
-复制时仅保留下方 JavaScript 源码，不要包含 Markdown 的三反引号围栏。附件对应本文固定版本；以后升级时，应同时核对新版本源码、插件版本和安装说明。
+- 插件标识 `coder-video-gateway`
+- 版本 `1.2.2`
+- 源码 SHA-256 `19c9a272bcf2c377d5e69bcee6bcd4b801305e83b1bb16bea148457a5adc9509`
 
 ```javascript
 const MULTIPART_CLASSIC = "grok-imagine-video";
@@ -326,6 +308,7 @@ const MULTIPART_15 = "grok-imagine-video-1.5";
 const MULTIPART_MODELS = [MULTIPART_CLASSIC, MULTIPART_15];
 const H3_MODEL = "H3";
 const WAN_MODEL = "wan3.0-official";
+const MUSE_MODELS = ["muse-video-2.0", "muse-video-2.0-60s"];
 const WAN_RATIOS = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
 const EXTENDED_CONFIG = {
   "doubao-seedance-2-0-260128": { maxDuration: 15, resolutions: ["480p", "720p", "1080p", "4k"] },
@@ -366,9 +349,14 @@ const URL_INPUT_CONFIG = {
   "seedance-2.0-offical": { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["480p", "720p", "1080p"], maxImages: 9, maxVideos: 3, maxAudios: 3 },
   H3: { minDuration: 4, maxDuration: 15, defaultDuration: 4, resolutions: ["720p"], maxImages: 9, maxVideos: 0, maxAudios: 3 },
   "wan3.0-official": { minDuration: 2, maxDuration: 30, defaultDuration: 5, resolutions: ["480p", "720p", "1080p"], maxImages: 10, maxVideos: 5, maxAudios: 5, allowAutoDuration: true },
+  "muse-video-2.0": { minDuration: 4, maxDuration: 30, defaultDuration: 4, resolutions: ["720p"], maxImages: 20, maxVideos: 5, maxAudios: 5 },
+  "muse-video-2.0-60s": { minDuration: 4, maxDuration: 60, defaultDuration: 4, resolutions: ["720p"], maxImages: 20, maxVideos: 5, maxAudios: 5 },
 };
 const URL_INPUT_MODELS = Object.keys(URL_INPUT_CONFIG);
-const URL_INPUT_480_ONLY_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== H3_MODEL && URL_INPUT_CONFIG[model].resolutions.length === 1; });
+const URL_INPUT_480_ONLY_MODELS = URL_INPUT_MODELS.filter(function (model) {
+  const available = URL_INPUT_CONFIG[model].resolutions;
+  return available.length === 1 && available[0] === "480p";
+});
 const URL_INPUT_720_ONLY_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== H3_MODEL && URL_INPUT_CONFIG[model].resolutions.length === 2; });
 const URL_INPUT_1080_MODELS = URL_INPUT_MODELS.filter(function (model) { return model !== WAN_MODEL && URL_INPUT_CONFIG[model].resolutions.indexOf("1080p") >= 0; });
 const URL_INPUT_RESOLUTIONS = URL_INPUT_CONFIG["seedance-2.5"].resolutions;
@@ -426,6 +414,7 @@ const SUPPORTED_FIELDS = {
   prompt_extend: true,
   watermark: true,
 };
+const MUSE_OPTIONS = ["previous_video", "mute_voice"];
 
 const EXTENDED_SUPPORTED_FIELDS = {
   model: true,
@@ -582,7 +571,7 @@ export const meta = {
     en: "Video generation through a standard OpenAI-compatible interface",
     zh: "通过标准 OpenAI 兼容接口提供视频生成服务",
   },
-  version: "1.1.2",
+  version: "1.2.2",
   author: { name: "QLHazyCoder" },
   website: "https://coderapi.vip",
   baseUrl: "https://coderapi.vip",
@@ -646,6 +635,7 @@ export const meta = {
         { label: "1080p 10s · reference video", facts: { duration: 10, resolution: "1080p", image_count: 0, input_video_duration: 8 } },
       ],
     },
+    { models: MUSE_MODELS, schema: { duration: DURATION_FIELD } },
     ...EXTENDED_USAGE_PROFILES,
   ],
 };
@@ -671,9 +661,11 @@ function hasValue(value) {
   return value !== undefined && value !== null && (typeof value !== "string" || trimmed(value) !== "");
 }
 
-function assertSupportedFields(request) {
+function assertSupportedFields(request, model) {
   for (const field of Object.keys(request)) {
-    if (!hasOwn(SUPPORTED_FIELDS, field)) throw new Error("unsupported field: " + field);
+    if (!hasOwn(SUPPORTED_FIELDS, field) && !(MUSE_MODELS.includes(model) && MUSE_OPTIONS.includes(field))) {
+      throw new Error("unsupported field: " + field);
+    }
   }
 }
 
@@ -920,7 +912,9 @@ function hasReferenceVideo(request) {
   return Array.isArray(request.reference_video_urls) && request.reference_video_urls.length > 0;
 }
 
-function actionFor(request) {
+function actionFor(request, model = request.model) {
+  if (request.previous_video) return "video_to_video";
+  if (MUSE_MODELS.includes(model) && audioCount(request) > 0) return "reference_to_video";
   if (hasReferenceVideo(request)) return "reference_to_video";
   if (imageCount(request) > 0) return "image_to_video";
   return "text_to_video";
@@ -964,6 +958,12 @@ function normalizeMultipartVideoRequest(request, model, uploadedFile) {
 }
 
 function normalizeUrlInputRequest(request, model, uploadedFile) {
+  const muse = MUSE_MODELS.includes(model);
+  if (muse) {
+    for (const field of ["return_last_frame", "bypass_face_check", "auto_face_mask", "grid_strength", "strength"]) {
+      if (hasOwn(request, field)) throw new Error(field + " is not supported by " + model);
+    }
+  }
   if (model === H3_MODEL) {
     for (const field of ["reference_video_urls", "first_frame_image_url", "last_frame_image_url", "size"]) {
       if (hasOwn(request, field) && hasValue(request[field])) throw new Error(field + " is not supported by H3");
@@ -976,11 +976,12 @@ function normalizeUrlInputRequest(request, model, uploadedFile) {
     duration: durationFor(request, model),
     resolution: resolutionFor(request, model),
   };
-  const aspectRatio = aliasValue(request, ["aspect_ratio", "aspectRatio", "ratio"], "aspect ratio", function (value, field) {
+  const ratioFields = muse ? ["aspect_ratio", "aspectRatio", "ratio", "size"] : ["aspect_ratio", "aspectRatio", "ratio"];
+  const aspectRatio = aliasValue(request, ratioFields, "aspect ratio", function (value, field) {
     return stringValue(value, field);
   });
   if (aspectRatio !== undefined) {
-    const allowedRatios = model === WAN_MODEL ? WAN_RATIOS : URL_ASPECT_RATIOS;
+    const allowedRatios = muse ? EXTENDED_ASPECT_RATIOS : model === WAN_MODEL ? WAN_RATIOS : URL_ASPECT_RATIOS;
     if (allowedRatios.indexOf(aspectRatio) < 0) {
       throw new Error("aspect_ratio must be one of " + allowedRatios.join(", ") + " for " + model);
     }
@@ -995,11 +996,17 @@ function normalizeUrlInputRequest(request, model, uploadedFile) {
     if (hasOwn(request, field) && hasValue(request[field])) normalized[field] = publicURLArray(request[field], field);
   }
   for (const field of ["size", "negative_prompt", "first_frame_image_url", "last_frame_image_url"]) {
+    if (muse && field === "size") continue;
     const value = optionalString(request, field);
     if (value !== undefined) normalized[field] = field.endsWith("_url") ? publicURL(value, field) : value;
   }
   for (const field of ["generate_audio", "return_last_frame", "bypass_face_check", "auto_face_mask"]) {
     if (hasOwn(request, field)) normalized[field] = booleanValue(request[field], field);
+  }
+  if (muse) {
+    if (normalized.generate_audio === false) throw new Error(model + " always generates audio");
+    if (hasOwn(request, "previous_video")) normalized.previous_video = publicURL(request.previous_video, "previous_video");
+    if (hasOwn(request, "mute_voice")) normalized.mute_voice = booleanValue(request.mute_voice, "mute_voice");
   }
   if (hasOwn(request, "prompt_extend")) {
     if (model !== WAN_MODEL) throw new Error("prompt_extend is supported only by " + WAN_MODEL);
@@ -1013,7 +1020,7 @@ function normalizeUrlInputRequest(request, model, uploadedFile) {
   if (hasOwn(request, "output_format")) {
     if (stringValue(request.output_format, "output_format").toLowerCase() !== "mp4") throw new Error("output_format must be mp4");
   }
-  if (hasOwn(request, "n")) normalized.n = integerValue(request.n, "n", 1, model === H3_MODEL ? 1 : 16);
+  if (hasOwn(request, "n")) normalized.n = integerValue(request.n, "n", 1, model === H3_MODEL || muse ? 1 : 16);
   if (hasOwn(request, "grid_strength")) {
     if (typeof request.grid_strength !== "number" && typeof request.grid_strength !== "string") {
       throw new Error("grid_strength must be between 0 and 1");
@@ -1027,6 +1034,9 @@ function normalizeUrlInputRequest(request, model, uploadedFile) {
   if (imageCount(normalized) > config.maxImages) throw new Error(model + " accepts at most " + config.maxImages + " input images");
   if ((normalized.reference_video_urls || []).length > config.maxVideos) throw new Error(model + " accepts at most " + config.maxVideos + " reference videos");
   if (audioCount(normalized) > config.maxAudios) throw new Error(model + " accepts at most " + config.maxAudios + " reference audio URLs");
+  if (muse && normalized.last_frame_image_url && !normalized.first_frame_image_url) {
+    throw new Error("last_frame_image_url requires first_frame_image_url");
+  }
   if (URL_CONTENT_MODELS.indexOf(model) >= 0) {
     const hasFrames = !!(normalized.first_frame_image_url || normalized.last_frame_image_url);
     if (normalized.last_frame_image_url && !normalized.first_frame_image_url) throw new Error("last_frame_image_url requires first_frame_image_url");
@@ -1298,7 +1308,7 @@ function normalizeVideoRequest(request, model, uploadedFile) {
     if (!isExtended(model)) throw new Error("structured content format is only supported for configured models");
     return normalizeExtendedNativeRequest(input, model, uploadedFile);
   }
-  assertSupportedFields(input);
+  assertSupportedFields(input, model);
   if (supportsMultipartInput(model)) return normalizeMultipartVideoRequest(input, model, uploadedFile);
   if (isExtended(model)) return normalizeExtendedRequest(input, model, uploadedFile);
   return normalizeUrlInputRequest(input, model, uploadedFile);
@@ -1458,6 +1468,9 @@ function firstNumericUsage(data, fields) {
 export function extractUsage(ctx) {
   const resolved = normalizedRequestForContext(ctx);
   const normalized = resolved.request;
+  if (MUSE_MODELS.includes(resolved.upstreamModel)) {
+    return ctx.usagePurpose === "billing_ratios" ? null : { duration: normalized.duration };
+  }
   if (isExtended(resolved.upstreamModel)) {
     const duration = normalized.duration || EXTENDED_CONFIG[resolved.upstreamModel].maxDuration;
     return {
@@ -1490,6 +1503,7 @@ export function extractUsageOnComplete(ctx, _result, body) {
     trimmed(data && data.model),
   ];
   const model = modelCandidates.find(function (candidate) { return VIDEO_MODELS.indexOf(candidate) >= 0; }) || MULTIPART_15;
+  if (MUSE_MODELS.includes(model)) return {};
   const facts = {};
   const status = trimmed(data && data.status).toLowerCase();
   if (isExtended(model) && ["succeeded", "success", "completed", "complete", "done"].indexOf(status) >= 0) {
@@ -1516,7 +1530,7 @@ export function extractUsageOnComplete(ctx, _result, body) {
     }
     if (hasValue(data.resolution)) {
       try {
-        facts.resolution = normalizeResolution(data.resolution, model);
+        facts.resolution = normalizeResolution(data.resolution, resolvedModel);
       } catch (_error) {
         // Keep the reserved request resolution when the upstream returns an invalid value.
       }
@@ -1542,7 +1556,7 @@ export function extractUsageOnComplete(ctx, _result, body) {
     }
     if (hasValue(data.resolution)) {
       try {
-        facts.resolution = normalizeResolution(data.resolution, model);
+        facts.resolution = normalizeResolution(data.resolution, resolvedModel);
       } catch (_error) {
         // Keep the request resolution when the upstream returns an invalid value.
       }
@@ -1674,7 +1688,7 @@ export const protocols = {
       return {
         kind: "submit",
         model: clientModel,
-        action: actionFor(normalized),
+        action: actionFor(normalized, upstreamModel),
         requestBody: normalized,
       };
     },

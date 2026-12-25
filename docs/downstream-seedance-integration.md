@@ -38,6 +38,8 @@ Authorization: Bearer YOUR_API_KEY
 | `seedance-2.0-offical` | 480p、720p、1080p | 4–15 秒 | 支持 |
 | `H3` | 720p | 4–15 秒 | 不支持 |
 | `wan3.0-official` | 480p、720p、1080p | 2–30 秒；`-1` 自动时长 | 不支持 |
+| `muse-video-2.0` | 720p | 4–30 秒 | 顶层统一字段 |
+| `muse-video-2.0-60s` | 720p | 4–60 秒 | 顶层统一字段 |
 | `doubao-seedance-2-0-260128` | 480p、720p、1080p、4k | 4–15 秒 | 支持 |
 | `doubao-seedance-2-0-fast-260128` | 480p、720p | 4–15 秒 | 支持 |
 | `doubao-seedance-2-0-mini-260615` | 480p、720p | 4–15 秒 | 支持 |
@@ -55,6 +57,7 @@ Authorization: Bearer YOUR_API_KEY
 | 三个 `seedance-2.0-…offical` 模型 | 最多 9 张 | 最多 3 条 | 最多 3 条 | 不支持 |
 | `H3` | 最多 9 张 | 不支持 | 最多 3 条 | 不支持 |
 | `wan3.0-official` | 最多 10 张 | 最多 5 条 | 最多 5 条 | 不支持 |
+| 两个 Muse 2.0 模型 | 最多 20 张（含首尾帧） | 最多 5 段 | 最多 5 段 | 支持 multipart |
 | 四个 `doubao-seedance-…` 模型 | 支持 | 支持 | 支持 | 不支持 |
 
 上表的数量是对应模型的输入上限，不表示任意媒体组合都可同时使用。四个 `doubao-seedance-…` 模型的素材数量及素材时长限制由所选模型决定，本文不为它们约定统一数量上限。
@@ -141,7 +144,7 @@ Wan 使用统一顶层字段，支持参考图、参考视频和参考音频；�
 
 ### 首帧与尾帧
 
-三个 `seedance-2.0-…offical` 模型及四个 `doubao-seedance-…` 模型可使用以下形式：
+三个 `seedance-2.0-…offical` 模型、四个 `doubao-seedance-…` 模型及两个 Muse 2.0 模型支持首尾帧。
 
 ```json
 {
@@ -155,7 +158,25 @@ Wan 使用统一顶层字段，支持参考图、参考视频和参考音频；�
 }
 ```
 
-首帧、尾帧各最多一张。为获得明确的行为，请同时提供首帧和尾帧；只需要首帧时仅传 `first_frame_image_url`。首尾帧模式不要与 `input_reference`、参考图片数组、参考视频或参考音频组合使用。
+首帧、尾帧各最多一张。只指定首帧时使用 `first_frame_image_url`。Seedance 的首尾帧模式单独提交。Muse 2.0 可同时提供首尾帧和其他参考素材，首尾帧计入 20 张参考图的总上限。
+
+### Muse 2.0 视频
+
+两个 Muse 2.0 模型使用相同的请求字段，输出 720p、24 fps 带音频 MP4。`muse-video-2.0` 的 `duration` 可设为 4–30 的任意整数秒，省略时使用 4 秒。`muse-video-2.0-60s` 超过 30 秒时会分段生成并拼接，客户端提交一次并使用同一个任务 ID 查询和下载。
+
+```json
+{
+  "model": "muse-video-2.0-60s",
+  "prompt": "让 @Image1 中的船沿着 @Video1 的镜头轨迹驶入港湾",
+  "duration": 45,
+  "resolution": "720p",
+  "aspect_ratio": "21:9",
+  "reference_image_urls": ["https://media.example.com/boat.png"],
+  "reference_video_urls": ["https://media.example.com/motion.mp4"]
+}
+```
+
+续写可用 `previous_video` 提供一段源视频。需要静音人物对白时设置 `mute_voice: true`，环境音和音乐仍会保留。
 
 ### 字段说明
 
@@ -176,6 +197,8 @@ Wan 使用统一顶层字段，支持参考图、参考视频和参考音频；�
 | `prompt_extend` | boolean | 可选，仅 `wan3.0-official` 接受 |
 | `seed` | integer | 可选，非负安全整数；Grok 不支持 |
 | `watermark` | boolean | 可选，`wan3.0-official` 和四个 `doubao-seedance-…` 模型接受 |
+| `previous_video` | string | 可选，仅 Muse 2.0，指定用于续写的一段视频 URL |
+| `mute_voice` | boolean | 可选，仅 Muse 2.0，静音人物对白 |
 
 可用比例：
 
@@ -185,12 +208,13 @@ Wan 使用统一顶层字段，支持参考图、参考视频和参考音频；�
 | `seedance-2.0`、`seedance-2.5`、`seedance-2.5-draft`、`seedance-2.5-flash`、三个 `offical` 模型、H3 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4` |
 | `wan3.0-official` | `adaptive`、`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16` |
 | 四个 `doubao-seedance-…` 模型 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9` |
+| 两个 Muse 2.0 模型 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9` |
 
 兼容别名：`seconds` 对应 `duration`；`ratio`、`aspectRatio` 对应 `aspect_ratio`；`image`、`image_url` 对应 `input_reference`；`images`、`image_urls` 对应 `reference_image_urls`。同一语义的多个别名同时传入时必须相同，否则报错。建议新接入只使用表中的规范名称，尺寸使用 `resolution` 和 `aspect_ratio` 分别指定，不依赖历史 `size` 字段。
 
 不要发送未列出的任意参数。除 `wan3.0-official` 明确支持 `duration: -1` 和 `ratio: "adaptive"` 外，其他模型不要传这些值；回调、草稿及其他未声明的功能均不属于本文接口范围。一个任务生成一个视频，建议不要传批量数量 `n`。
 
-缺省行为仅用于兼容，建议客户端不要依赖：Grok 必须传时长；`seedance-2.0`、`seedance-2.5`、`seedance-2.5-draft`、`seedance-2.5-flash`、三个 `offical` 模型与 H3 缺省时长为 4 秒；Wan 缺省时长为 5 秒，传 `-1` 时由模型决定并按最长 30 秒预留，完成后以有效实际用量结算。四个 `doubao-seedance-…` 模型省略时长时由模型确定，费用预估会按模型最大时长预留，成功后使用有效实际用量结算；省略时长不表示请求指定了最大时长。分辨率缺省时 Grok 与 `seedance-2.5-draft` 使用 480p，其他 Seedance/H3/Wan 模型使用 720p；四个 `doubao-` 模型必须指定分辨率。
+缺省行为仅用于兼容，建议客户端不要依赖：Grok 必须传时长；`seedance-2.0`、`seedance-2.5`、`seedance-2.5-draft`、`seedance-2.5-flash`、三个 `offical` 模型、H3 与两个 Muse 2.0 模型缺省时长为 4 秒；Wan 缺省时长为 5 秒，传 `-1` 时由模型决定并按最长 30 秒预留，完成后以有效实际用量结算。四个 `doubao-seedance-…` 模型省略时长时由模型确定，费用预估会按模型最大时长预留，成功后使用有效实际用量结算；省略时长不表示请求指定了最大时长。分辨率缺省时 Grok 与 `seedance-2.5-draft` 使用 480p，其他 Seedance、H3、Wan 和 Muse 2.0 模型使用 720p；四个 `doubao-` 模型必须指定分辨率。
 
 ## 4. Seedance 结构化 content 格式
 
@@ -260,7 +284,7 @@ curl https://wcf.coderapi.vip/v1/videos \
 
 建议全部使用公开可访问的 HTTPS URL。图生视频、参考视频和参考音频的素材地址必须在任务处理期间持续有效，并允许生成服务直接读取。
 
-除两个 Grok 模型外，图片、视频和音频均使用 URL，不接受客户端本地路径、二进制文件、Base64 图片或需要登录后才能访问的地址。客户端本地素材请先上传到自己控制的媒体存储，再提交 URL。本文的 `media.example.com` 是示例地址，必须替换为实际可读的素材地址。
+表中需要 URL 的模型可以先将本地素材上传到媒体存储，然后提交公开地址。本文的 `media.example.com` 是示例地址，调用时请替换成真实可读的素材地址。
 
 两个 Grok 模型还支持单张图片 multipart 上传，其他字段仍使用统一名称：
 
@@ -274,7 +298,7 @@ curl https://wcf.coderapi.vip/v1/videos \
   -F "input_reference=@/absolute/path/scene.png"
 ```
 
-multipart 请求由客户端自动生成 `Content-Type` 边界，不要手工固定为 `application/json`。一次请求只上传一张图片，不同时提供 URL 图片和上传文件。
+multipart 请求由客户端自动生成 `Content-Type` 边界，不要手工固定为 `application/json`。Grok 的该入口每次上传一张图片。Muse 2.0 可把本地素材作为同名字段逐个上传，例如重复使用 `reference_image_urls`，并遵守表中的数量上限。
 
 ## 6. 创建响应、轮询与下载
 
